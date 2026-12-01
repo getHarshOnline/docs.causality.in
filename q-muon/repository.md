@@ -1,12 +1,13 @@
 ---
 title: "Q-MUON: Quantum MUON"
+description: "Q-MUON asks what a quantum version of MUON could learn, and whether it could do so better than a suitable classical unit at the same total cost."
 ---
 
 <a id="q&#45;muon&#45;quantum&#45;muon"></a>
 
-A quantum unit raises two separate questions: whether it learns anything useful, and whether it does so better than an adequate classical unit at the same total cost\. Neither is shown for Q\-MUON, and each capability has to be shown on its own before it is claimed\. Q\-MUON is the quantum variant of [MUON](https://causality.in/muon/), the single unit of [Causality](https://causality.in), a research programme of RawThoughts Enterprises Private Limited with Harsh Joshi as its author\. It would put quantum gates, entanglement and quantum communication inside a unit while keeping MUON's slot contract unchanged, and it is the unit that [Q\-HENA](https://causality.in/q-hena/) would compose into a quantum swarm\. This repository is a fork of MUON: the planned workflow mirrors an exact frozen classical candidate before reviewing its quantum adaptation\. The [manual](/q-muon/overview) introduces Q\-MUON\.
+Q\-MUON asks what a quantum version of [MUON](https://causality.in/muon/) could learn, and whether it could do so better than a suitable classical unit at the same total cost\. It has yet to demonstrate either\. The design puts gates, entanglement and quantum communication inside the unit and keeps MUON’s slot contract unchanged\. [Q\-HENA](https://causality.in/q-hena/) would compose those units into a swarm\. Harsh Joshi develops Q\-MUON for RawThoughts Enterprises Private Limited within the [Causality](https://causality.in) research programme\. The [manual](/q-muon/overview) introduces the proposed unit\.
 
-Today the repository holds the fork of MUON, a kernel that re\-exports MONAD, and a paper with an abstract; mirroring a fixed classical MUON candidate is the first problem in front of it\. Small\-scale quantum learning provides examples for investigating this proposed unit\.
+The repository forks MUON and contains a kernel that re\-exports MONAD and a paper with an abstract\. The first step is to mirror a fixed classical MUON revision and review how to adapt it\. Small\-scale quantum learning supplies examples for that research\.
 
 Planned quantum work includes gate kernels in `kernel/qpu/` for Qiskit and Cirq, Q\-MUON’s own communication protocols in `protos/q-muon/`, and Python wrappers for Qiskit, Cirq and PennyLane\.
 
@@ -21,7 +22,7 @@ Quantum:   MONAD → Q-MUON → Q-HENA
 
 ## Building {#building}
 
-The [build guide](/q-muon/building) gives the prerequisites, kernel check and paper validation commands, including offline checks and how to interpret warnings and skipped checks\. These checks establish source integration and typesetting; they do not test quantum behaviour or advantage\.
+The [build guide](/q-muon/building) gives the prerequisites, kernel check and paper validation commands, including offline checks and how to interpret warnings and skipped checks\. These checks build the kernel against MONAD and typeset the paper; they do not test quantum behaviour or advantage\.
 
 ## Licence {#licence}
 

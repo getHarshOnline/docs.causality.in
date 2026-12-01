@@ -1,5 +1,6 @@
 ---
 title: "Glossary"
+description: "Look up the terms used in the memory API, the mathematical chapters and task results."
 ---
 
 <a id="glossary"></a>
@@ -14,7 +15,7 @@ Look up the terms used in the memory API, the mathematical chapters and task res
 
 **Resource\-indexed influence \($\preceq_R$\)**: A resource\-indexed relation where $A \preceq_R B$ means varying $A$ produces detectable changes in reliable records of $B$ under allowed protocols\. It is neither reflexive nor transitive in general; `DirectInfluenceRecords` stores observations of its pairs\.
 
-**Distinguishability threshold \($\eta$\)**: The minimum divergence required to declare $A \preceq_R B$\. Resolving a smaller effect may require more observations; the cost depends on the experiment, noise model and required error rates\. Changing a stored threshold alone does not carry out that measurement\.
+**Distinguishability threshold \($\eta$\)**: The minimum divergence required to declare $A \preceq_R B$\. Resolving a smaller effect may require more observations, at a cost set by the experiment, noise model and required error rates\. Changing the stored threshold moves the decision line; the observations still have to be collected\.
 
 **Divergence $D(\cdot \| \cdot)$**: A measure of distinguishability between distributions\. Allowed choices include KL divergence, total variation, and Hellinger distance\. See [Math\-Core Section 5](/reckon/mathematical-core)\.
 
@@ -44,7 +45,7 @@ Look up the terms used in the memory API, the mathematical chapters and task res
 
 ## Benchmark Terms {#benchmark-terms}
 
-**Causal precision**: A proposed evaluation target: the fraction of stored records meeting the declared positive\-usefulness intervention test\. The working evaluator instead reports `contract_precision` over distinct evaluated target labels, counting only beneficial significant effects\. Its two\-sided `is_significant` flag also admits harmful effects, so it is not the usefulness numerator\. See [Evaluation Metrics](/reckon/evaluation-metrics#evaluation-protocol)\.
+**Causal precision**: A proposed evaluation target: the fraction of stored records that pass the declared intervention test for positive usefulness\. The working evaluator reports `contract_precision` instead, over distinct evaluated target labels, counting only beneficial significant effects\. Its two\-sided `is_significant` flag also admits harmful effects, so it is not the usefulness numerator\. See [Evaluation Metrics](/reckon/evaluation-metrics#evaluation-protocol)\.
 
 **Causal recall**: The target fraction of ground\-truth necessary records retained\. The record\-summary helper names this supplied\-label calculation `necessary_cue_retention`\. The evaluator's `contract_recall` asks a different question: what fraction of supplied ground\-truth target labels had beneficial significant effects? Its recall is unavailable without a non\-empty label set\. [Evaluation Metrics](/reckon/evaluation-metrics) defines both denominators\.
 

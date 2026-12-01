@@ -1,5 +1,6 @@
 ---
 title: "Retrodiction is an Inverse Problem (Identifiability, Instability, Noise)"
+description: "Use this model to estimate how far back a stored observation can recover a state or property."
 ---
 
 <a id="retrodiction&#45;is&#45;an&#45;inverse&#45;problem&#45;identifiability&#45;instability&#45;noise"></a>
@@ -69,7 +70,7 @@ If better sensing or recording lowers $\varepsilon_{\text{noise}}$, record that 
 - `ResourceVector.noise_floor` \([`resources.py`](/reckon/source/src/reckon/core/resources-py)\)
 - `RecordChannel.noise_level()` \([`channels.py`](/reckon/source/src/reckon/core/channels-py)\)
 
-Logging context, storing more bits, or running controlled probes may improve the estimate when they reduce the relevant effective uncertainty and preserve identifiability\. Increasing a budget alone does not show either change\. The resource field and abstract channel interface do not compute an inverse map, calibrate $\lambda$, or implement a horizon solver\.
+Logging context, storing more bits, or running controlled probes may improve the estimate when they reduce the relevant effective uncertainty and preserve identifiability\. Increasing a budget alone does not show either change\. The resource field and abstract channel interface only hold that assumption; they do not compute an inverse map, calibrate $\lambda$, or implement a horizon solver\.
 
 ## Implementation {#implementation}
 

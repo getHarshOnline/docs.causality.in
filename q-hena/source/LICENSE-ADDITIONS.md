@@ -1,5 +1,6 @@
 ---
 title: "Fork additions"
+description: "Q-HENA adds a draft paper, its bibliography and its quantum swarm definitions."
 ---
 
 <a id="fork&#45;additions"></a>

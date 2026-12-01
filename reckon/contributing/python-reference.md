@@ -1,10 +1,11 @@
 ---
 title: "Build the API references"
+description: "The Sphinx sources in this directory select the core and memory modules."
 ---
 
 <a id="build&#45;the&#45;api&#45;references"></a>
 
-The Sphinx sources in this directory select the core and memory modules\. Autodoc reads their actual signatures and docstrings, and Napoleon renders the existing argument and return descriptions\. The authored [laboratory manual](/reckon/overview) keeps worked integrations, design reasoning and experiment limits; reference generation does not replace those explanations\.
+The Sphinx sources in this directory select the core and memory modules\. Autodoc reads their actual signatures and docstrings, and Napoleon renders the existing argument and return descriptions\. The authored [laboratory manual](/reckon/overview) keeps worked integrations, design reasoning and experiment limits; the generated reference sits beside it with the signatures and docstrings\.
 
 Use Python 3\.11 or newer for Sphinx 8\.2\.3, with the selected Reckon checkout's dependencies and compiled extension available\. Follow [installation](/reckon/installation) first, then install the pinned documentation dependency:
 

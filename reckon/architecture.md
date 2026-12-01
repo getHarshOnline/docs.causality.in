@@ -45,7 +45,7 @@ The Python CMM owns payload encoding for admission, budget\-overflow calculation
 
 The CMM delegates storage/index accounting, access touches, retention ranking and budget\-prefix selection to Rust\. Python policy objects choose the kernel rule and supply ranking inputs from the full records; the random arm supplies its existing seeded permutation\. [Memory manager design](/reckon/memory-manager) explains the enforced byte, slot, token and operation\-rate limits, and the retrieval controls still to build\.
 
-The kernel priority index and daemon capacity pruning use one store\-priority function, with harmful measured effects contributing no bonus and ties ordered by record ID\. This store ranking remains a distinct rule from the per\-byte laboratory choices and raw\-score Rust policies\. Those policies share kernel selection machinery without treating their different formulas as equivalent\.
+The kernel priority index and daemon capacity pruning use one store\-priority function, with harmful measured effects contributing no bonus and ties ordered by record ID\. This store ranking is a separate rule from the per\-byte laboratory choices and the raw\-score Rust policies\. Those policies share the kernel's selection machinery and keep their own formulas\.
 
 For integration, the manager accepts a `MemoryBudget`, a Python retention policy and an episode identity\. Call `set_step()` with the task’s logical step before memory operations\. The [retrieval/outcome example](/reckon/python/overview#connect-retrieval-to-an-outcome) defines the observation, matching query, context, supplied outcome and expected utility update\. The context groups returned IDs for credit assignment; it is not the store’s episode reset\. Credit weights and bounded utility updates are implemented once in `kernel/src/credit.rs`; Python calls them through PyO3 and the daemon calls them directly\. Python and the daemon validate all proposed updates before applying an observation\.
 
@@ -95,7 +95,7 @@ flowchart LR
 
 ### Write Path {#write-path}
 
-Python admits the write through its operation\-rate limit, refuses a record that exceeds its byte or token allowance, and calculates byte, slot and token overflow together\. The configured policy supplies a removal set sufficient for all three\. The manager validates that set before pruning: duplicate or absent IDs and insufficient freed capacity are errors\. The [memory manager's budget contract](/reckon/memory-manager#memorybudget) defines token counts and operation windows\. Python computes a provenance hash when it constructs the record, but repeated writes still create records; deduplication remains design work\.
+Python admits the write through its operation\-rate limit, refuses a record that exceeds its byte or token allowance, and calculates byte, slot and token overflow together\. The configured policy supplies a removal set sufficient for all three\. The manager validates that set before pruning: duplicate or absent IDs and insufficient freed capacity are errors\. The [memory manager's budget contract](/reckon/memory-manager#memorybudget) defines token counts and operation windows\. Python computes a provenance hash when it constructs the record; repeated writes create separate records, and deduplication is not built yet\.
 
 Rust retains the native Python\-facing record and a fixed admission projection for accounting and the priority index\. The manager logs each removal with `EventLogger.log_prune()` and the write with `EventLogger.log_write()`, then returns the record ID\.
 
@@ -113,7 +113,7 @@ The [record evaluator](/reckon/source/src/reckon/metrics/evaluator-py) installs 
 
 Save `events.jsonl` and run `reckon viz import`\. The browser loads existing events with `GET /v1/runs/{id}/events` or streams them with `/v1/stream?run_id=...`\. `POST /v1/runs/{id}/events` appends events and broadcasts them to subscribers\.
 
-The logger buffers events in memory\. The caller must save them to produce a JSONL file\. There is no automatic flush every 100ms\. `get_event_log()` drains the buffer, while `get_event_log_jsonl()` returns its current rows as a string\. The [visualization module](/reckon/debugger/server) describes imported runs and the separately registered live\-CMM path\.
+The logger buffers events in memory and never flushes them on its own\. The caller must save them to produce a JSONL file\. `get_event_log()` drains the buffer, while `get_event_log_jsonl()` returns its current rows as a string\. The [visualization module](/reckon/debugger/server) describes imported runs and the separately registered live\-CMM path\.
 
 ## Configuration {#configuration}
 
@@ -150,7 +150,7 @@ maturin develop
 maturin build --release --out dist
 ```
 
-Install the exact `reckon-*.whl` produced for your Python interpreter and platform with `python -m pip install <wheel-path>`\. Use a new or empty output directory to keep an older wheel from being mistaken for the new build\. A release\-mode wheel is a build artifact, not a public release or a remotely deployable service\.
+Install the exact `reckon-*.whl` produced for your Python interpreter and platform with `python -m pip install <wheel-path>`\. Use a new or empty output directory to keep an older wheel from being mistaken for the new build\. A release\-mode wheel is a local build artifact, not a public release or a remotely deployable service\.
 
 ## Documentation Map {#documentation-map}
 
@@ -159,12 +159,12 @@ Install the exact `reckon-*.whl` produced for your Python interpreter and platfo
 - [Tasks](/reckon/python/tasks): implement a benchmark through `BaseTask` and interpret its own result producer\.
 - [Metrics](/reckon/python/metrics): distinguish usage helpers, actual intervention comparisons and cost accounting\.
 - [Visualization server](/reckon/debugger/server): preserve an export, index its metadata and supply event bytes to the browser\.
-- [Debugger components](/reckon/debugger/components): embed a timeline, evidence graph or plot with the required inputs\.
+- [Debugger components](/reckon/debugger/components): embed a timeline, relationship graph or plot with the required inputs\.
 - [Reproducibility](/reckon/reproducibility): retain configuration, source, dependencies, results and event ordering for a repeatable comparison\.
 
-## Future Considerations {#future-considerations}
+## The daemon and possible extensions {#the-daemon-and-possible-extensions}
 
-The gRPC daemon owns a separate in\-memory store\. Its context store serializes retrieval admission and attribution updates, refuses new contexts when its independent count limit is full, and reclaims expired contexts on retrieval and on a server\-lifetime timer\. A live context keeps its original episode and expiry; observation takes an attribution snapshot before expiry\. See the [repository overview](/reckon/repository#the-grpc-daemon-is-a-local-tool) for its loopback\-only bind and refused probes\. [Run export](/reckon/daemon) retains operation\-bound snapshots separately from the live store and refuses unsupported attachments\. Sharing Rust storage with the browser through WASM and adding distributed tracing remain possible extensions\. Remote deployment would also require authentication, transport protection and state recovery\.
+The gRPC daemon owns a separate in\-memory store\. Its context store serializes retrieval admission and attribution updates, refuses new contexts when its independent count limit is full, and reclaims expired contexts on retrieval and on a server\-lifetime timer\. A live context keeps its original episode and expiry; observation takes an attribution snapshot before expiry\. See the [repository overview](/reckon/repository#the-grpc-daemon-is-a-local-tool) for its loopback\-only bind and refused probes\. [Run export](/reckon/daemon) retains operation\-bound snapshots separately from the live store and refuses unsupported attachments\. Possible extensions are sharing Rust storage with the browser through WASM and adding distributed tracing\. Remote deployment would also require authentication, transport protection and state recovery\.
 
 <Accordion title="Design choices and source map" id="gazette-layout-0" className="gazette-layout-disclosure" _disabled>
 

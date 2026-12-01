@@ -1,5 +1,6 @@
 ---
 title: "Frequently Asked Questions"
+description: "Use these answers when choosing a policy, connecting a task or diagnosing a run."
 ---
 
 <a id="frequently&#45;asked&#45;questions"></a>
@@ -38,7 +39,7 @@ Start with [Connect retrieval to an outcome](/reckon/python/overview#connect-ret
 
 **Q: The agent failed\. How do I know if it's a memory problem?**
 
-Use the timeline view of [the debugger](/reckon/debugger) to inspect writes, reads and prunes around the failure, matching their record IDs to the cue records retained by your experiment\. Minimal operation logs do not preserve full payloads or tags, so a timeline alone may not identify the cue\. For an older `causal_precision` value, first identify its producer and source revision: those keys carried different usage and outcome summaries\. Current task results name their `diagnostics` explicitly, including `one_minus_mean_forgetting` and the distinct episode and pooled hint\-read fractions\. The current record evaluator separately counts beneficial significant interventions\. None alone diagnoses the cause of a failed task\. The [metrics reference](/reckon/evaluation-metrics#causal-quality-approximate) explains those meanings and the intervention evidence needed for a causal interpretation\.
+Use the timeline view of [the debugger](/reckon/debugger) to inspect writes, reads and prunes around the failure, matching their record IDs to the cue records retained by your experiment\. Minimal operation logs do not preserve full payloads or tags, so a timeline alone may not identify the cue\. If you are reading an older `causal_precision` value, check its producer and source revision first, because different producers and revisions filled that key with different usage and outcome summaries\. Current task results list their `diagnostics` by name, such as `one_minus_mean_forgetting` and the distinct episode and pooled hint\-read fractions, and the record evaluator counts beneficial significant interventions separately\. None alone diagnoses the cause of a failed task\. The [metrics reference](/reckon/evaluation-metrics#causal-quality-approximate) explains those meanings and the intervention evidence needed for a causal interpretation\.
 
 **Q: What's \"representation drift\"?**
 

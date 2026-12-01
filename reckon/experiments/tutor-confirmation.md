@@ -1,10 +1,11 @@
 ---
 title: "Tutor memory comparison"
+description: "This protocol fixes the next Tutor comparison before its new seed outcomes are inspected."
 ---
 
 <a id="tutor&#45;memory&#45;comparison"></a>
 
-This protocol fixes the next Tutor comparison before its new seed outcomes are inspected\. It follows the paired\-input calibration \(`notebooks/runs/2026-11-15/tutor_paired_calibration/d1946209a918/summary.md`\), including its null and adverse findings\. It tests the implemented retention policies on that one declared workload\. The other native tasks and notebook adapters remain separate work; this result cannot establish the whole Reckon hypothesis\.
+This protocol fixes the next Tutor comparison before its new seed outcomes are inspected\. It follows the paired\-input calibration \(`notebooks/runs/2026-11-15/tutor_paired_calibration/d1946209a918/summary.md`\), including its null and adverse findings\. It tests the implemented retention policies on that one declared workload\. The other native tasks and notebook adapters are separate work, and this result cannot establish the whole Reckon hypothesis\.
 
 ## Question and fixed inputs {#question-and-fixed-inputs}
 
@@ -18,7 +19,7 @@ A Beta\-posterior arm is omitted from this experiment\. The endpoint is an episo
 
 At every measured\-policy prune, test each retained record using 256 fixed paired trials, with one fresh Tutor episode in each arm\. Copy the current memory into each trial, remove the named record only in the intervention arm, and use non\-probing FIFO with utility learning inside both arms\. This is a fresh\-task experiment, not continuation of the live student's state\. Keep the existing equal\-weight mixture of utility and positive measured effect per byte; signed estimates remain in the raw evidence\. Significance does not gate the ranking\.
 
-Use a paired t test and Bonferroni correction of its p\-values over the candidates at that one pruning decision, at family alpha 0\.05\. The stored probe intervals remain individual 95% t intervals; they are not adjusted for the candidate family\. There are at most four retained candidates under these budgets\. Sampling has no early stopping\. The t test replaces the four\-pair exploratory permutation test so this declared larger comparison can retain a useful inferential resolution without spending most of its time on permutation draws\. Its interval and power assumptions remain explicit\. The `n_permutations` field is retained by the common configuration but unused by the selected t test\.
+Use a paired t test and Bonferroni correction of its p\-values over the candidates at that one pruning decision, at family alpha 0\.05\. The stored probe intervals remain individual 95% t intervals; they are not adjusted for the candidate family\. There are at most four retained candidates under these budgets\. Sampling has no early stopping\. The t test replaces the four\-pair exploratory permutation test, so this declared larger comparison can keep useful precision without spending most of its time on permutation draws\. Its interval and power assumptions remain explicit\. The `n_permutations` field is retained by the common configuration but unused by the selected t test\.
 
 For outer seed index `i`, start probe seeds at `10,000,000 + i * 1,000,000`; each subsequent pruning decision advances by 256\. Candidate records and the two budgets share the same index\-specific probe stream, but outer seeds use disjoint streams\. At most 30 writes can occur in five six\-question episodes, so the reservation cannot overlap the next outer seed\. Probe seeds are disjoint from all main seeds\.
 

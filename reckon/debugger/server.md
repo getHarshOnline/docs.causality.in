@@ -1,5 +1,6 @@
 ---
 title: "Reckon Viz Module"
+description: "The FastAPI backend imports saved runs, indexes their metadata and delivers their events to the browser over REST and WebSocket."
 ---
 
 <a id="reckon&#45;viz&#45;module"></a>
@@ -103,11 +104,11 @@ The server serializes snapshot subscription and appends within each run\. A slow
 
 ### RunIndex and RunStore {#runindex-and-runstore}
 
-`RunIndex` stores and queries metadata in SQLite\. `RunStore` reads and writes event bytes and optional summary files; it does not import a directory or list indexed metadata\. The CLI coordinates those two owners when importing a run\.
+`RunIndex` stores and queries metadata in SQLite\. `RunStore` reads and writes event bytes and optional summary files; it does not import a directory or list indexed metadata\. The CLI uses both when importing a run\.
 
 The store accepts a run directory only when its resolved parent is the store root, and an artifact only when its resolved parent is that run directory\. Invalid run names, traversal and symlinks resolving outside those locations are refused\. These path checks keep run files inside their selected store; they do not authenticate a caller\.
 
-Success rate is nullable in the index, HTTP responses and run snapshots\. An observed zero remains a measurement and displays `0% success`; a missing measurement displays `Success unavailable`\. Live memory operations do not imply a task success rate\. Snapshot `summary` retains the supplied source fields, while the separate `success_rate` field carries the index’s measurement presence\.
+Success rate is nullable in the index, HTTP responses and run snapshots\. An observed zero remains a measurement and displays `0% success`; a missing measurement displays `Success unavailable`\. Live memory operations do not imply a task success rate\. Snapshot `summary` keeps the source fields as supplied, and the separate `success_rate` field carries the index’s value, which is null when nothing was measured\.
 
 Opening an older derived index upgrades its measurement handling once\. The earlier default stored missing success as zero: a zero explicitly recorded in its retained summary stays zero, positive stored measurements stay measured, and an ambiguous old zero becomes unavailable\. New explicit zeroes remain measured when the index reopens\. This updates the index only; original summaries and saved run files are unchanged\.
 
@@ -185,7 +186,7 @@ app = create_app()  # Serve this app in this process while the task uses cmm.
 
 Registration alone does not start the server\. Starting `reckon viz serve` in another terminal creates a different process and registry\. For that arrangement, save and import the log or append operations through the REST API\. Refresh the run selector when a new live source appears\.
 
-The subscription copies each operation under the manager lock, before a caller can drain its log\. It refuses attachment after known ring overflow and reports that error in `/health` as `live_error`\. Events drained before attachment are unavailable to the subscription\. Start the server before the task for a complete capture\. Graceful server shutdown detaches the subscription and flushes its remaining queue; abrupt process loss is not a durability guarantee\. The diagnostic queue is outside the task's memory budget and grows if production outruns persistence\. This is a trusted local laboratory interface, without user authentication or a cross\-process manager protocol\.
+The subscription copies each operation under the manager lock, before a caller can drain its log\. It refuses attachment after known ring overflow and reports that error in `/health` as `live_error`\. Events drained before attachment are unavailable to the subscription\. Start the server before the task for a complete capture\. Graceful server shutdown detaches the subscription and flushes its remaining queue; if the process dies abruptly, queued operations can be lost\. The diagnostic queue is outside the task's memory budget and grows if production outruns persistence\. This is a trusted local laboratory interface, without user authentication or a cross\-process manager protocol\.
 
 ### With viz\-ui {#with-viz-ui}
 

@@ -1,5 +1,6 @@
 ---
 title: "Installation and a first run"
+description: "Build a wheel for your Python interpreter, then import the Rust extension and run a task to check the build."
 ---
 
 <a id="installation&#45;and&#45;a&#45;first&#45;run"></a>
@@ -22,7 +23,7 @@ Use CPython 3\.11 for the steps below\. The extension builds with PyO3 0\.20\.3 
 
 The optional Python wire messages and gRPC client require Python 3\.10\+ through the `rpc` extra; generation uses `proto`\. Python 3\.9 remains supported for the core library\. See the [wire guide](/reckon/python/wire-messages) for installation and calls\.
 
-When repeating an experiment, check out the Reckon revision and dependency lockfiles recorded with that run\. Older revisions that declared a MONAD dependency still need the matching MONAD source captured with their evidence\.
+When repeating an experiment, check out the Reckon revision and dependency lockfiles recorded with that run\. A run made at a revision that declared a MONAD dependency also needs the matching MONAD source saved with it\.
 
 The Rust builds use the [pinned compiler](/reckon/kernel#protocol-buffers-compiler) unless `PROTOC` selects another executable\. A separately installed `protoc` is optional\. Offline builds need the packaged compiler dependencies in Cargo's cache along with the other dependencies\.
 
@@ -137,6 +138,6 @@ The gRPC daemon keeps its own in\-memory store\. It defaults to `127.0.0.1`, rej
 
 <Warning>
 
-**Use it only on a trusted local machine\.** It is separate from the Python manager and debugger\. Its [record\-only `ExportRun`](/reckon/daemon) selects records written or retrieved by a named run; event, metric and archive attachments remain unimplemented\. It does not yet produce a complete debugger run bundle\.
+**Use it only on a trusted local machine\.** It is separate from the Python manager and debugger\. Its [record\-only `ExportRun`](/reckon/daemon) selects records written or retrieved by a named run; event, metric and archive attachments are not built yet\.
 
 </Warning>

@@ -1,10 +1,11 @@
 ---
 title: "Continual retention confirmation"
+description: "This protocol fixes the confirmation after the paired-input calibration (notebooks/runs/2026-11-16/continual_paired_calibration/53df3560dc14/summary.md)."
 ---
 
 <a id="continual&#45;retention&#45;confirmation"></a>
 
-This protocol fixes the confirmation after the paired\-input calibration \(`notebooks/runs/2026-11-16/continual_paired_calibration/53df3560dc14/summary.md`\)\. That calibration found small positive, negative and zero differences from learned utility, and a higher mean for no memory than for every retained\-memory arm\. Preserve those findings\. The question is whether the implemented measured policy improves this workload relative to learned utility and to using no memory, at its full measurement price\. It does not select a policy for adoption\.
+This protocol fixes the confirmation after the paired\-input calibration \(`notebooks/runs/2026-11-16/continual_paired_calibration/53df3560dc14/summary.md`\)\. That calibration found small positive, negative and zero differences from learned utility, and a higher mean for no memory than for every retained\-memory arm\. Preserve those findings\. The question is whether the implemented measured policy improves this workload relative to learned utility and to using no memory, at its full measurement price\. Choosing a policy to adopt is a separate decision\.
 
 ## Fixed workload and sample {#fixed-workload-and-sample}
 

@@ -1,5 +1,6 @@
 ---
 title: "The kernel"
+description: "monad-kernel provides Rust types for states, observers, resources and intervention records, plus numerical operations on finite probability distributions."
 ---
 
 <a id="the&#45;kernel"></a>
@@ -13,7 +14,7 @@ The kernel stores numerical observations and metadata\. Its types establish the 
 - `DirectInfluenceRecords` stores observed direct pairs\. It does not check reflexivity or transitivity\. The paper proves that detectable influence is not transitive in general\.
 - `ReliableRecord` holds metadata for the paper's reliable record\. Its method checks that the supplied error bound is finite and in `[0, 1/2)`\. It does not verify the decision rule, trials or persistence\.
 - `ChannelCapacityNats` holds a finite value in nats per use that you supply\. Multiply a value in bits by `ln(2)` before passing it\. The Lean library defines capacity in nats as a noncomputable supremum over the declared admissible input laws\. That definition is not an executable capacity estimator\.
-- `ResourceVector::fits_within` checks that the receiver's coordinates are less than or equal to the argument's, including finite nonnegative `epsilon` values\. The meaning and order of `epsilon` still need a profile; comparing fields establishes no inclusion of available protocols\.
+- `ResourceVector::fits_within` checks that the receiver's coordinates are less than or equal to the argument's, including finite nonnegative `epsilon` values\. The meaning and order of `epsilon` still need a profile, and a passing comparison does not show that every protocol available with the receiver's resources is available with the argument's\.
 
 `StateSpace::new` stores a regulator and dimension without validating nonzero values or state indices\. A stored cardinality bound does not construct dynamics, a measure or a proof that a consumer's states obey it\.
 

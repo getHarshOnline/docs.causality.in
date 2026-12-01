@@ -6,7 +6,7 @@ noindex: true
 ```md
 # Contributing to Q-HENA
 
-Contributors will propose changes to this repository after accepting the contributor agreement below, and each change is held to the engineering standard that follows. Q-HENA is not accepting outside contributions yet: the agreement and its acceptance mechanism need legal review before public contribution intake opens.
+Q-HENA is not accepting outside contributions yet: the contributor agreement and the way contributors accept it need legal review first. This page gives the rights that agreement asks for, the licence each accepted contribution follows and the engineering standard each change is held to.
 
 ## Contribution rights
 
@@ -19,7 +19,7 @@ A Developer Certificate of Origin is not a substitute for this agreement. Accept
 
 ## Engineering standard
 
-A contribution must preserve the repository's existing ownership boundaries and describe only what exists. Build and check it as [the build guide](docs/building.md) and [AGENTS.md](AGENTS.md) describe. Preserve third-party provenance and applicable notices.
+A contribution must preserve the repository's existing ownership boundaries and describe only what exists. Build and check it as [the build guide](docs/building.md) and [AGENTS.md](AGENTS.md) describe. Keep the record of where third-party material came from, and its applicable notices.
 
 ## Attribution
 

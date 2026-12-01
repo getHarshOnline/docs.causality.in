@@ -1,5 +1,6 @@
 ---
 title: "Entropy, Coarse-Graining, and the Conditional Emergence of Arrows"
+description: "An entropy computed from observations depends on what you group together."
 ---
 
 <a id="entropy&#45;coarse&#45;graining&#45;and&#45;the&#45;conditional&#45;emergence&#45;of&#45;arrows"></a>

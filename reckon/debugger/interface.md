@@ -1,5 +1,6 @@
 ---
 title: "Reckon Visualization UI"
+description: "Build the browser interface here when changing the debugger or embedding one of its views."
 ---
 
 <a id="reckon&#45;visualization&#45;ui"></a>
@@ -153,7 +154,7 @@ pnpm exec playwright-core install chromium
 pnpm test
 ```
 
-The browser test starts its own loopback server and loads the current component source\. It checks graph, drawer and legend agreement across edge display and product modes, mismatched probe pairs, missing endpoints, duplicate edges and explicit probe unavailability\. It separately exercises the reusable control's optional probe callback, cost confirmation and cancellation\. The fixture supplies evidence directly to the application store; it does not establish backend probe execution, admission or performance at scale\. A separate frontier browser fixture checks raw return values, explicit accuracy percentages, uncertainty scaling, current\-run markers and the event\-count proxy axes\. These inputs are illustrative\. `RECKON_CHROMIUM` can select an existing Chromium executable for either browser test; the result reports its actual version\. Use `pnpm test:components`, `pnpm test:evidence` or `pnpm test:frontier` to run a part separately\.
+The browser test starts its own loopback server and loads the current component source\. It checks graph, drawer and legend agreement across edge display and product modes, mismatched probe pairs, missing endpoints, duplicate edges and explicit probe unavailability\. It separately exercises the reusable control's optional probe callback, cost confirmation and cancellation\. The fixture supplies evidence directly to the application store, so the test covers the interface; backend probe execution, admission and performance at scale sit outside it\. A separate frontier browser fixture checks raw return values, explicit accuracy percentages, uncertainty scaling, current\-run markers and the event\-count proxy axes\. These inputs are illustrative\. `RECKON_CHROMIUM` can select an existing Chromium executable for either browser test; the result reports its actual version\. Use `pnpm test:components`, `pnpm test:evidence` or `pnpm test:frontier` to run a part separately\.
 
 ## Check a real manager in the browser {#check-a-real-manager-in-the-browser}
 
@@ -171,7 +172,7 @@ The test starts its own loopback servers, produces a real manager run, imports a
 
 `pnpm test:record-wire` sends actual manager records through native storage, explicit byte encoding and the Rust\-derived JSON/TypeScript model to the inspector\. It also checks the historical Python/native/protobuf\-ts wire round trip\. Opaque bytes, ordered duplicate tags, supplied or absent origin, optional zero values and signed measurements survive\. Unknown token counts display “Not recorded”; a declared zero displays zero\. The adapters refuse int64 values outside the viewer's exact integer range while the exchange formats retain their decimal strings\. Set `RECKON_PYTHON` for the rebuilt Python environment and `RECKON_CHROMIUM` for an existing browser\. The Python environment needs the `dev,rpc` extras\.
 
-This is a small conversion fixture, separate from the live server test above\. It does not change how existing run imports or WebSocket events arrive or exercise the daemon's different typed\-tag record\. Component builds generate record descriptions from `kernel/src/record.rs`; `pnpm generate:records` runs that step separately and requires the Rust toolchain\. Generated descriptions stay outside Git\.
+This is a small conversion fixture, separate from the live server test above\. It covers record conversion only: it does not change how existing run imports or WebSocket events arrive, and it does not exercise the daemon's different typed\-tag record\. Component builds generate record descriptions from `kernel/src/record.rs`; `pnpm generate:records` runs that step separately and requires the Rust toolchain\. Generated descriptions stay outside Git\.
 
 ## TypeScript Configuration {#typescript-configuration}
 

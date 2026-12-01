@@ -1,10 +1,11 @@
 ---
 title: "Building"
+description: "Check the HENA crate or build the draft paper from a clone of this repository."
 ---
 
 <a id="building"></a>
 
-With source access, check that the HENA crate compiles or build the draft paper\. The kernel needs Reckon as well as MONAD and MUON\. The paper carries copies of those definitions in `paper/shared/`, so it builds alone\.
+Check the HENA crate or build the draft paper from a clone of this repository\. Cargo fetches the pinned Reckon, MONAD and MUON kernels\. The paper uses the copies of the definitions in `paper/shared/`\.
 
 ## Check the kernel {#check-the-kernel}
 

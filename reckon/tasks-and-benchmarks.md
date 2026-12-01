@@ -18,7 +18,7 @@ Current task results keep outcome fields in `performance`, shared memory activit
 - Reward is sparse and delayed\.
 - Agent has an explicit \"store cue\" operation with a budget\.
 
-The door row is a wall except at its two doors\. Red opens the left door and blue the right; green opens a seeded random door that its color does not identify\. The supplied controller reads the current episode's key once before approaching the door, chooses right for a retrieved blue cue, and otherwise chooses left\. It does not explore a second door after a failed guess\. Without retrieval it therefore succeeds on left\-door episodes; with retrieval it also solves blue episodes\. Green remains partly unpredictable for this controller\. This distinguishes cue use under a declared controller from a claim that no other controller could solve the grid without memory\.
+The door row is a wall except at its two doors\. Red opens the left door and blue the right; green opens a seeded random door that its color does not identify\. The supplied controller reads the current episode's key once before approaching the door, chooses right for a retrieved blue cue, and otherwise chooses left\. It does not explore a second door after a failed guess\. Without retrieval it therefore succeeds on left\-door episodes; with retrieval it also solves blue episodes\. Green remains partly unpredictable for this controller\. So the task measures cue use by this controller only\.
 
 <Note>
 
@@ -32,7 +32,7 @@ Metrics:
 - `successful_stored_key_episode_fraction`: episodes with a stored key that was retrieved and followed by success, divided by episodes with a stored key; zero when no key was stored\. This is a task\-specific usage/outcome association, not a necessity test\.
 - `successful_key_episodes_per_write`: useful writes divided by writes, or zero with no writes; `key_retrievals_per_query`: successful cue queries divided by query attempts, or zero with no attempts\. Empty queries count in `raw_data.total_reads` and each episode's `reads`\.
 
-Producer: [`KeyDoorTask.run()`](/reckon/source/src/reckon/tasks/task_a_keydoor-py)\. A memory\-budget comparison must also account for the agent policy and the grid's allowed paths; this metric does not establish that a stored cue was indispensable\.
+Producer: [`KeyDoorTask.run()`](/reckon/source/src/reckon/tasks/task_a_keydoor-py)\. A memory\-budget comparison must also account for the agent policy and the grid's allowed paths\.
 
 ## Task B: Hidden\-Mode Contextual Bandit \(Nonstationary\) {#task-b-hidden-mode-contextual-bandit-nonstationary}
 
@@ -79,7 +79,9 @@ Metrics:
 
 Producer: [`TutorTask.run()`](/reckon/source/src/reckon/tasks/task_d_tutor-py)\. These are simulated hint\-use and improvement quantities; interpreting them as causal effects requires a separate intervention comparison\. Each episode seed spawns independent streams for the starting student, responses, concept choices and hint choices\. Response seeds are assigned by question index before execution\. Comparisons therefore share starting students and response randomness at a given question while allowing learned state, concept selection and hint success to differ\.
 
-Baselines:
+## Arrange the comparison arms {#arrange-the-comparison-arms}
+
+Arrange these comparison arms yourself:
 
 - no memory
 - full memory reference, with its resource cost reported
@@ -87,7 +89,7 @@ Baselines:
 - random retention
 - &#105;mportance\-only retention \(no causal probes\)
 
-Arrange these comparison arms yourself\. Each `BaseTask.run()` executes the task with the manager you pass\. Record each runner, stored and task\-local state, budget, policy, seeds and cost\. Use the full\-memory arm as a reference at its measured cost, and check its performance against the other arms\.
+Each `BaseTask.run()` executes the task with the manager you pass\. Record each runner, stored and task\-local state, budget, policy, seeds and cost\. Use the full\-memory arm as a reference at its measured cost, and check its performance against the other arms\.
 
 ## KeyDoor and Bandit serve as memory\-path controls {#keydoor-and-bandit-serve-as-memory-path-controls}
 
@@ -112,7 +114,7 @@ The measured arm pays 80 / 80 extra episodes on KeyDoor, 1,616 / 16 on Bandit, 6
 
 ### Continual with paired inputs and reachable carried records {#continual-with-paired-inputs-and-reachable-carried-records}
 
-The paired Continual calibration \(`notebooks/runs/2026-11-16/continual_paired_calibration/53df3560dc14/summary.md`\) retains the original workload on the repaired source recorded in its `env_meta.json` and fresh seeds 40,000–40,015\. At two slots, measured retention averages 0\.839236 accuracy versus utility's 0\.832986, with positive, negative and zero seed\-level differences\. No memory averages 0\.879167 and full capacity 0\.862153, both higher than measured retention\. All one\-slot policies match because admission must remove the sole retained record\. Probes now read carried records and produce nonzero contrasts, while adding 4,776 episodes across the measured arms\. This calibration establishes a working comparison and its cost; it does not establish policy benefit or replace the separate confirmation\.
+The paired Continual calibration \(`notebooks/runs/2026-11-16/continual_paired_calibration/53df3560dc14/summary.md`\) retains the original workload on the repaired source recorded in its `env_meta.json` and fresh seeds 40,000–40,015\. At two slots, measured retention averages 0\.839236 accuracy versus utility's 0\.832986, with positive, negative and zero seed\-level differences\. No memory averages 0\.879167 and full capacity 0\.862153, both higher than measured retention\. All one\-slot policies match because admission must remove the sole retained record\. Probes now read carried records and produce nonzero contrasts, while adding 4,776 episodes across the measured arms\. This calibration gives a working comparison and its cost; it does not establish policy benefit, which the [confirmation below](#confirm-the-continual-comparison) tests\.
 
 ### Confirm the Continual comparison {#confirm-the-continual-comparison}
 
@@ -124,13 +126,13 @@ At two slots, the measured arm adds 246,528 probe episodes and takes 618\.281687
 
 The Tutor calibration \(`notebooks/runs/2026-11-15/tutor_retention_calibration/24a235e37516/summary.md`\), also on 15 November, changes one declared workload: six concepts, one session of six questions, all concepts initially misunderstood, base hint success 0\.3 and the existing remembered\-hint boost of 0\.2\. It carries memory across five episodes per seed, uses two and four slots and retains exploratory seeds 100–104 and four probe pairs\. The relevant task and kernel source is the source recorded in its `env_meta.json`\. Its 16 rows contain 400 main episodes and 1,744 probe episodes\.
 
-This condition avoids saturation: no memory averages 0\.2733 improvement and full memory 0\.3867\. At two / four slots, utility averages 0\.3267 / 0\.3733 and measured retention 0\.3667 / 0\.3467\. The measured arm is higher at two slots and lower at four in this sample, paying 720 / 1,024 probe episodes against 25 main episodes per row\. This single calibration supplies a workable varying outcome, not a powered comparison or a reason to discard the adverse result\. Its original configurations and same\-seed outcomes stay with the run\. That source shared student, response and action randomness, so different hint use could shift later draws\. The current runner pairs starting students by episode and responses by question, independently of concept and hint selection\. The saved calibration remains exploratory evidence under its original source, not a comparison rerun under that repair\.
+This condition avoids saturation: no memory averages 0\.2733 improvement and full memory 0\.3867\. At two / four slots, utility averages 0\.3267 / 0\.3733 and measured retention 0\.3667 / 0\.3467\. The measured arm is higher at two slots and lower at four in this sample, paying 720 / 1,024 probe episodes against 25 main episodes per row\. This single calibration supplies a workable varying outcome\. It is not a powered comparison, and the lower four\-slot result stays in the account\. Its original configurations and same\-seed outcomes stay with the run\. That source shared student, response and action randomness, so different hint use could shift later draws\. The current runner pairs starting students by episode and responses by question, independently of concept and hint selection\. The saved calibration remains exploratory evidence under its original source, not a comparison rerun under that repair\.
 
 ### Repeat the declared condition with matched inputs {#repeat-the-declared-condition-with-matched-inputs}
 
 The paired\-input calibration \(`notebooks/runs/2026-11-15/tutor_paired_calibration/d1946209a918/summary.md`\) uses the repaired source recorded in its `env_meta.json` with the same workload, policies, two/four\-slot budgets, probe settings and exploratory seeds 100–104\. Its 16 rows contain 400 main episodes and 2,144 probe episodes\. The run retains the complete comparison, source hashes, kernel lockfile, extension hash and runner\.
 
-No memory averages 0\.3600 improvement and full memory 0\.4467\. Utility averages 0\.3867 / 0\.4333 at two / four slots; measured retention averages 0\.3867 / 0\.4200\. The equal two\-slot means hide one positive and one negative seed\-level difference, each 0\.0333\. At four slots, one seed is 0\.0667 worse and the other four match\. The measured arm pays 768 / 1,376 probe episodes against 25 main episodes per row\. This repeat preserves the adverse result and the cost; its reused exploratory seeds and small sample do not establish benefit, equivalence or a powered comparison\.
+No memory averages 0\.3600 improvement and full memory 0\.4467\. Utility averages 0\.3867 / 0\.4333 at two / four slots; measured retention averages 0\.3867 / 0\.4200\. The equal two\-slot means hide one positive and one negative seed\-level difference, each 0\.0333\. At four slots, one seed is 0\.0667 worse and the other four match\. The measured arm pays 768 / 1,376 probe episodes against 25 main episodes per row\. This repeat keeps the adverse result and the cost\. Like the calibration before it, it reuses the exploratory seeds on a small sample, so it does not establish benefit, equivalence or a powered comparison; the [confirmation below](#confirm-the-declared-tutor-comparison) runs the declared comparison on fresh seeds\.
 
 ### Confirm the declared Tutor comparison {#confirm-the-declared-tutor-comparison}
 

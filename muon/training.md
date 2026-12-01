@@ -1,10 +1,11 @@
 ---
 title: "Plan a training or evaluation run"
+description: "This is the procedure MUON's training and evaluation harness must follow."
 ---
 
 <a id="plan&#45;a&#45;training&#45;or&#45;evaluation&#45;run"></a>
 
-This is the required procedure for MUON's future training and evaluation harness\. No training or evaluation run has been performed, and the harness is not implemented\. The first stock implementation can start on today's kernel types independently of MONAD's paused mathematical research\. Later training follows its stage's agreed scope and the requirements below\.
+This is the procedure MUON's training and evaluation harness must follow\. The harness is not built yet and no run has been performed; the first stock implementation can start on today's kernel types without waiting for MONAD's paused mathematical research\. Later training follows its stage's agreed scope and the requirements below\.
 
 The stock stage evaluates existing models without finetuning\. Parameter\-efficient finetuning begins in the hardened stage at the earliest, with each finetuned checkpoint labelled as a variant in the unit comparison\. Later micro\-transformer training uses the same data, comparison and release requirements\.
 
@@ -37,7 +38,7 @@ For robustness comparisons, fix source cases, references, processing, measuremen
 
 Compare conditions on paired cases while holding the route, reference and measurement fixed\. Compare measurement methods while holding the input and condition fixed\. If both change and their interaction matters, compare them separately and together\. Version preprocessing, thresholds and record channels when they change what can be observed\.
 
-Report quality and resource coverage by tested condition and relevant subgroup, with the aggregation unit and denominator\. Include unavailable and partial results\. Exercise an unchanged baseline, a condition whose measured level contradicts its label, and substitution of an input or measurement method\. A result supports robustness under the tested conditions; it does not establish a claim about a different observer, population or causal mechanism\.
+Report quality and resource coverage by tested condition and relevant subgroup, with the aggregation unit and denominator\. Include unavailable and partial results\. Test an unchanged baseline, a condition whose measured level contradicts its label, and a substitution of an input or measurement method\. A result supports robustness under the tested conditions; it does not establish a claim about a different observer, population or causal mechanism\.
 
 ## Keep checkpoints with their run records {#keep-checkpoints-with-their-run-records}
 

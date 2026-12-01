@@ -14,7 +14,7 @@ The model distinguishes the underlying dynamics, the observations an agent can m
 
 ### Layer 1: Microdynamics \(arrow\-neutral\) {#layer-1-microdynamics-arrow-neutral}
 
-Assume closed evolution is reversible and measure\-preserving \(classical\) or unitary \(quantum\)\. Fine\-grained entropy is invariant here\. No arrow is assumed in the micro\-law\.
+Assume closed evolution is reversible and measure\-preserving \(classical\) or unitary \(quantum\)\. Fine\-grained entropy is invariant here, and the micro\-law assumes no arrow of time\.
 
 ### Layer 2: Observer interface \(where arrows enter\) {#layer-2-observer-interface-where-arrows-enter}
 
@@ -36,7 +36,7 @@ The memory manager stores typed records and decides when to remove them\. Evalua
 
 <Note>
 
-**Abstract interfaces do not establish the model\.** The [channel interfaces](/reckon/python/core#resource-and-channel-boundaries) are abstract classes, not concrete implementations of mathematical coarse\-graining or reliable recording\. The [memory manager](/reckon/memory-manager) explains current budget enforcement and retrieval\. The [evaluation protocol](/reckon/evaluation-metrics#evaluation-protocol) describes the intervention\-timing limits; the [debugger guide](/reckon/debugger) distinguishes recorded operations from snapshots and measured contribution evidence\.
+**Abstract interfaces do not establish the model\.** The [channel interfaces](/reckon/python/core#resource-and-channel-boundaries) declare mathematical coarse\-graining and reliable recording and implement neither\. The [memory manager](/reckon/memory-manager) explains current budget enforcement and retrieval\. The [evaluation protocol](/reckon/evaluation-metrics#evaluation-protocol) describes the intervention\-timing limits; the [debugger guide](/reckon/debugger) distinguishes recorded operations from snapshots and measured contribution evidence\.
 
 </Note>
 

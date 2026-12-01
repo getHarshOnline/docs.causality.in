@@ -1,5 +1,6 @@
 ---
 title: "Fork additions"
+description: "Q-MUON adds a draft paper, its bibliography and its quantum unit definitions."
 ---
 
 <a id="fork&#45;additions"></a>

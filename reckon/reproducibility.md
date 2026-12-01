@@ -1,5 +1,6 @@
 ---
 title: "Reproducibility"
+description: "Capture what ran before saving a result."
 ---
 
 <a id="reproducibility"></a>
@@ -17,17 +18,19 @@ Capture what ran before saving a result\. Keep the task inputs, budget, policy, 
 
 ### Event Schema Version {#event-schema-version}
 
+<Note>
+
+**Current logs have no version header\.** `EventLogger.to_jsonl()` writes unversioned event rows, and the notebook helper `RunManager.save_logs()` writes the dictionaries it receives and adds no header, so record the producer, schema and dependencies beside those files\.
+
+</Note>
+
 The intended versioned event\-log contract requires a schema version field in the header:
 
 ```json
 { "schema_version": "1.0.0", "timestamp": "..." }
 ```
 
-<Note>
-
-**Current logs have no version header\.** Treat current `EventLogger.to_jsonl()` output as unversioned event rows\. The notebook helper `RunManager.save_logs()` writes the dictionaries it receives and adds no header\. Record the producer, schema and dependencies beside those files\. Implement header emission and update the consumer before claiming either producer satisfies the versioned contract\.
-
-</Note>
+Neither producer meets this contract until it emits the header and its consumer reads it\.
 
 ### Environment Capture {#environment-capture}
 
@@ -65,7 +68,7 @@ The whole\-wheel check also scans the payloads for local paths and file URLs, in
 
 ### After changing a protocol {#after-changing-a-protocol}
 
-Regenerate the bindings and rebuild the extension after editing `protos/reckon/**/*.proto`\. Otherwise persisted data and runtime types can disagree\. The [Python wire guide](/reckon/python/wire-messages) owns the pinned compiler/runtime pair, Python 3\.10\+ requirement and request\-object API\. Qualify absent, explicit\-default and nondefault optional values in binary and JSON, along with all five RPC methods; a successful generator command alone does not establish compatibility\.
+Regenerate the bindings and rebuild the extension after editing `protos/reckon/**/*.proto`\. Otherwise persisted data and runtime types can disagree\. The [Python wire guide](/reckon/python/wire-messages) owns the pinned compiler/runtime pair, Python 3\.10\+ requirement and request\-object API\. Test absent, explicit\-default and nondefault optional values in binary and JSON, along with all five RPC methods; a successful generator command alone does not establish compatibility\.
 
 <Steps>
 
@@ -125,7 +128,7 @@ Events are ordered by the **canonical key**:
 
 In the Rust logger and its Python drain, `timestamp` is the integer passed to `set_step()`\. Their logical key is `(episode_id, timestamp, sequence)`\. When projecting an event for the debugger, map that integer to `step`, preserve `sequence` and convert numeric `event_id` to a string ID\. The shared server projection preserves those fields, including zero and large integer IDs\. The [debugger data contract](/reckon/debugger#a-timeline-view-per-episode) explains ordering and the distinction between logical steps and wall time\.
 
-Use `wallTimeMs` or a producer’s wall\-clock `timestamp` only in the cases below\. The Rust logger’s `timestamp` is a logical step\. Map it to `step` when converting Rust events\.
+Use `wallTimeMs` or a producer’s wall\-clock `timestamp` only in the cases below; the Rust logger’s `timestamp` is the logical step mapped above\.
 
 ### Canonical Key Components {#canonical-key-components}
 
@@ -208,7 +211,7 @@ reckon run --config experiments/configs/task_b_bandit.yaml --policy lru --episod
 reckon compare --tasks keydoor tutor --policies fifo lru utility --budget-slots 2 10 --seeds 42 43 44 --episodes 3 --output json
 ```
 
-`run --output json` returns one object with `configuration`, `result`, `usage` and score\-source fields\. The task’s former top\-level metrics are now under `result`\. `compare` returns rows for the full task × policy × slot\-budget matrix, with every seed’s run retained in its row\. Each row names its task\-specific outcome, mean, sample standard deviation, minimum, maximum, mean peak bytes/slots and measured elapsed time\. A single seed leaves standard deviation unavailable\. Peak storage is sampled after every successful write across episode resets, independently of the bounded event log; the run also reports final storage, writes and policy\-directed removals\. Bandit’s own removals remain in its task result\.
+`run --output json` returns one object with `configuration`, `result`, `usage` and score\-source fields\. The task’s metrics are under `result`\. `compare` returns rows for the full task × policy × slot\-budget matrix, with every seed’s run retained in its row\. Each row names its task\-specific outcome, mean, sample standard deviation, minimum, maximum, mean peak bytes/slots and measured elapsed time\. A single seed leaves standard deviation unavailable\. Peak storage is sampled after every successful write across episode resets, independently of the bounded event log; the run also reports final storage, writes and policy\-directed removals\. Bandit’s own removals remain in its task result\.
 
 Repeat `compare --config` to compare configured tasks\. Use `--tasks` for default task configurations\. Both commands accept `--budget-bytes`, `--episodes`, `--evidence-weight`, `--reset-memory` / `--no-reset-memory`, and `--learn-utility` / `--no-learn-utility`\. Runs carry memory and learn utility by default\. Comparison defaults include no memory, full memory, FIFO, LRU, seeded random removal, explicit importance and utility, with slot budgets 2 and 10 and seeds 42–44; `--seeds` supplies an explicit set, while `--seed` requests one seed\. Comparison’s matrix overrides each file’s policy, slot budget and seed; task environment, byte limit, episode count and carry/learning settings remain from that file unless explicitly overridden\.
 
@@ -222,7 +225,7 @@ An experiment file accepts `task`, optional `description`, `environment`, `budge
 
 Current commands, configuration and notebook recipes use `evidence_per_byte` and `evidence_weight`; there are no aliases for the former policy and weight names\. Saved runs, including their copied plans and runners, keep their original vocabulary and source revision\. Use that revision to reproduce an earlier run rather than passing its old configuration to the current command\.
 
-For figures and further statistical comparisons, see the [notebooks guide](/reckon/notebooks)\. Its demo/paper modes change sample counts and analysis; the selected backend and independence of trials still determine what the result means\. Use `reckon viz` for the implemented debugger commands; the old `debug` placeholder has been removed\.
+For figures and further statistical comparisons, see the [notebooks guide](/reckon/notebooks)\. Its demo/paper modes change sample counts and analysis; the selected backend and independence of trials still determine what the result means\. Use `reckon viz` for the debugger commands; there is no `debug` command\.
 
 ### Measure retained records before pruning {#measure-retained-records-before-pruning}
 
@@ -239,7 +242,7 @@ The probe preserves the [paired sampling procedure](/reckon/evaluation-metrics#e
 
 The existing measured\-effect\-per\-byte rule consumes each signed point estimate: harmful effects add no retention bonus, utility keeps its separate weight, and the byte denominator and tie order stay unchanged\. Statistical significance is reported alongside the effect rather than used as a retention pass mark\. Probe trials and their score updates leave live memory untouched; the live manager validates the chosen IDs and costs before removing records\. Probe estimates remain in the batch report and are recalculated at the next decision rather than silently written into the live record’s score history\.
 
-Each `retention_probes` batch includes the input records, budget and native admission costs with their digest, actual sampling configuration, reference policy, selected IDs and per\-record evidence\. Every effect keeps its uncertainty, paired seeds, both outcomes, removal identity, initial\-record read counts, both\-arm episode cost and measured trial time\. A non\-finite standardized effect is represented by `effect_size_d: null` with `effect_size_d_unavailable: non_finite`; the raw signed delta remains\. The native event subscription covers each complete trial from its initial memory, even if the event ring is drained or fills\. Its operation counts and byte peak cover trial operations; source history and total process RAM are not inferred from them\. Copies and diagnostics consume memory outside the task’s retention allowance\.
+Each `retention_probes` batch includes the input records, budget and native admission costs with their hash, the sampling configuration used, reference policy, selected IDs and per\-record evidence\. Every effect keeps its uncertainty, paired seeds, both outcomes, removal identity, initial\-record read counts, both\-arm episode cost and measured trial time\. A non\-finite standardized effect is represented by `effect_size_d: null` with `effect_size_d_unavailable: non_finite`; the raw signed delta remains\. The native event subscription covers each complete trial from its initial memory, even if the event ring is drained or fills\. Its operation counts and byte peak cover trial operations; source history and total process RAM are not inferred from them\. Copies and diagnostics consume memory outside the task’s retention allowance\.
 
 <Info>
 
@@ -247,7 +250,7 @@ Each `retention_probes` batch includes the input records, budget and native admi
 
 </Info>
 
-The small example checks execution and accounting\. It is not the full policy comparison or evidence of a performance advantage\. The main run’s carry/reset choice remains separate from these explicitly carried\-memory probe episodes\.
+The small example shows that the measured arm runs and counts its costs; a performance advantage needs the full policy comparison\. The main run’s carry/reset choice remains separate from these explicitly carried\-memory probe episodes\.
 
 ## Artifact Storage {#artifact-storage}
 

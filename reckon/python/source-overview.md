@@ -1,5 +1,6 @@
 ---
 title: "Reckon Python Package"
+description: "The reckon package connects a task's observations and outcomes to a budgeted record store."
 ---
 
 <a id="reckon&#45;python&#45;package"></a>
@@ -61,7 +62,7 @@ Type stubs in `_rust.pyi` enable IDE support\.
 
 ### Protocol Buffers {#protocol-buffers}
 
-Generated `betterproto2.Message` dataclasses in `generated/` come from the protocol sources for [records](/reckon/source/protos/reckon/record-proto), [budgets](/reckon/source/protos/reckon/budget-proto), [influence relations](/reckon/source/protos/reckon/causality-proto) and [events](/reckon/source/protos/reckon/events-proto)\. These are wire models\. The public memory and resource API uses handwritten dataclasses in [record\.py](/reckon/source/src/reckon/memory/record-py) and [resources\.py](/reckon/source/src/reckon/core/resources-py)\. Regenerating bindings does not change those public classes or give them automatic Pydantic validation or JSON Schema export; their implemented checks determine validation\.
+Generated `betterproto2.Message` dataclasses in `generated/` come from the protocol sources for [records](/reckon/source/protos/reckon/record-proto), [budgets](/reckon/source/protos/reckon/budget-proto), [influence relations](/reckon/source/protos/reckon/causality-proto) and [events](/reckon/source/protos/reckon/events-proto)\. These are wire models\. The public memory and resource API uses handwritten dataclasses in [record\.py](/reckon/source/src/reckon/memory/record-py) and [resources\.py](/reckon/source/src/reckon/core/resources-py)\. Regenerating bindings leaves those public classes untouched\. They validate with the checks written in them and have no automatic Pydantic validation or JSON Schema export\.
 
 <a id="maintenance&#45;gotchas"></a>
 

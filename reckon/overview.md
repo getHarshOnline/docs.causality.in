@@ -74,6 +74,6 @@ The [planned evaluation contract](/reckon/evaluation-contract) specifies a futur
 
 <Warning>
 
-**Keep the daemon on a trusted local machine\.** It accepts loopback connections and uses plaintext without caller authentication\. Its [record\-only export](/reckon/daemon) returns the records a named run wrote or retrieved; event, metric and archive attachments remain unimplemented\. This is separate from a complete debugger run bundle\. See the [security policy](/reckon/security)\.
+**Keep the daemon on a trusted local machine\.** It accepts loopback connections and uses plaintext without caller authentication\. Its [record\-only export](/reckon/daemon) returns the records a named run wrote or retrieved; event, metric and archive attachments are not built yet\. See the [security policy](/reckon/security)\.
 
 </Warning>

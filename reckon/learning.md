@@ -50,7 +50,7 @@ This is a deliberately chosen summary of the graph, a macro\-functional, rather 
 **Notes**:
 
 - The ideal formula excludes zero modes\. The implementation uses eigenvalues greater than `epsilon`\. The normalized Laplacian gives an isolated node a diagonal entry of 1\. In the unnormalized Laplacian it contributes a zero mode\.
-- Log base determines units \(bits for $\log_2$, nats for $\ln$\)\. Unless stated otherwise, we use natural log; implementations MAY use $\log_2$: comparisons are invariant up to a constant factor\.
+- Log base determines units \(bits for $\log_2$, nats for $\ln$\)\. Unless stated otherwise, we use natural log; an implementation can use $\log_2$ instead, since comparisons are invariant up to a constant factor\.
 - The implementation normalizes those retained eigenvalues, then computes the log of each probability plus `epsilon`\. This is a numerical approximation to the displayed formula\.
 
 If you use the statistic to investigate collapse, drift or a phase transition, report how you built the graph and what you compared\. The same change in spectral entropy can have several explanations\.

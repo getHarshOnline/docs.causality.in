@@ -36,7 +36,7 @@ A record larger than its byte or token allowance is refused before existing reco
 
 ### Episode boundaries {#episode-boundaries}
 
-`set_episode(id, reset_memory=False)` carries records, learned scores, retained events and operation windows into the next episode\. `set_step()` remains relative to that episode; the manager offsets it beyond the previous episode’s last step so FIFO and LRU can compare old and new records correctly\. With operation limits enabled, the timeline cannot move backwards\. An explicit reset clears records, scores, the event buffer, operation windows and the time offset\. The default API call still resets; callers choose carry explicitly\. Task or environment state has its own lifetime\.
+`set_episode(id, reset_memory=False)` carries records, learned scores, retained events and operation windows into the next episode\. `set_step()` remains relative to that episode; the manager offsets it beyond the previous episode’s last step so FIFO and LRU can compare old and new records correctly\. With operation limits enabled, the timeline cannot move backwards\. An explicit reset clears records, scores, the event buffer, operation windows and the time offset\. Called without `reset_memory=False`, `set_episode()` resets memory; carrying it over is the caller's explicit choice\. Task or environment state has its own lifetime\.
 
 <a id="policy&#45;retention&#45;retrieval"></a>
 
@@ -44,7 +44,7 @@ A record larger than its byte or token allowance is refused before existing reco
 
 Pass a `RetentionPolicy` when creating the manager; the default is `FIFOPolicy`\. FIFO removes the oldest records, while LRU removes those least recently accessed\. Other built\-in choices use utility per byte, caller\-supplied importance, measured effects, a seeded random order or diversity of payload types\. Choose the comparison that answers your task's question rather than assuming the more elaborate rule will do better\.
 
-The kernel follows the chosen removal order until enough bytes, slots and tokens are freed\. Python supplies the random policy's seeded order\. Before removing anything, the manager checks that the selection contains distinct existing records and frees enough space\. The diversity rule protects a minimum number of each payload type while capacity permits\. The wider design also considers avoiding redundancy in replay; protecting type counts alone does not implement that behaviour\.
+The kernel follows the chosen removal order until enough bytes, slots and tokens are freed\. Python supplies the random policy's seeded order\. Before removing anything, the manager checks that the selection contains distinct existing records and frees enough space\. The diversity rule protects a minimum number of each payload type while capacity permits\. The wider design also considers avoiding redundancy in replay, which is not built yet; the diversity rule protects type counts only\.
 
 ### Ask for a record {#ask-for-a-record}
 
@@ -180,7 +180,7 @@ The Python `write()` path computes byte, slot and token overflow together while 
 
 The total before pruning may exceed that integer range if the selected removals make the final total fit\. A fractional byte count raises `TypeError`; an unrepresentable byte count or retained total raises `OverflowError` before records or removal logs change\. `set_step()` and a carried episode's next step use the same integer range\. Episode IDs and pruning reasons must be UTF\-8\-encodable strings; invalid episode changes and pruning reasons are refused before their state changes\.
 
-Byte, slot and token limits are enforced together, and a policy that cannot satisfy them raises an error instead of silently changing rankings\. Admission uses the original native costs, so editing returned Python cost metadata cannot change the stored totals or pretend that a removal frees more space\. The [memory\-manager design](#2-core-abstractions) owns the intended constraints and current limits\.
+Byte, slot and token limits are enforced together, and a policy that cannot satisfy them raises an error instead of silently changing rankings\. Admission uses the original native costs, so editing returned Python cost metadata cannot change the stored totals or pretend that a removal frees more space\. [What a record carries](#2-core-abstractions) sets out the intended constraints and current limits\.
 
 ### Supply token counts explicitly {#supply-token-counts-explicitly}
 

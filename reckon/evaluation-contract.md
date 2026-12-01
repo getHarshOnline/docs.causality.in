@@ -1,5 +1,6 @@
 ---
 title: "Planned evaluation contract"
+description: "This specification describes a future evaluator that runs an experiment against fixed, permitted inputs and returns an immutable signed result."
 ---
 
 <a id="planned&#45;evaluation&#45;contract"></a>
@@ -36,7 +37,7 @@ If an evaluator generated a candidate or its reward, its evidence alone cannot j
 
 ## Result and signature {#result-and-signature}
 
-The result records profile and experiment references, input digest and corpus\-use record, ordered candidates and baselines, actual operations, measurements and uncertainty, costs, violated assumptions, failed/unknown/omitted cases, reproduction requirements, limited diagnostic views, redaction summary and signer\. Reckon must publish its identifier and manifest; consumers cannot invent equivalent wire definitions\.
+The result records the profile and experiment references, the input digest and corpus\-use record, the ordered candidates and baselines and the operations actually performed\. It records the measurements and uncertainty, costs, violated assumptions and failed, unknown or omitted cases\. It also carries the reproduction requirements, limited diagnostic views, redaction summary and signer\. Reckon must publish its identifier and manifest; consumers cannot invent equivalent wire definitions\.
 
 The signing contract must define canonical bytes, authorised signer, key lifecycle and exactly what the signature authenticates\. Test a valid signed result as the control\. A result without its runtime signature must fail even beside a valid release attestation\. Changed result bytes under the original signature must also fail\.
 
@@ -48,7 +49,7 @@ Report repeatability, independence, grounding and coverage separately\. Preserve
 
 For cross\-version interpretation, bind the original signed artifact references and digests, question, matched case revisions, permitted replay inputs and common measure\. Changed rubrics, shifted coverage or missing replay inputs may leave the claim unresolved\. A separately permitted matched\-subset comparison supports only its declared question\.
 
-Before relying on that interpretation, a consumer checks the exact artifacts and question and its current permission to use them\. A result for a different revision or narrower question does not satisfy the requested comparison\. Retain original references and the consumer's decision under the applicable retention policy\. Who issues cross\-version interpretations remains unresolved\.
+Before relying on that interpretation, a consumer checks the exact artifacts and question and its current permission to use them\. A result for a different revision or narrower question does not satisfy the requested comparison\. Retain original references and the consumer's decision under the applicable retention policy\. Who issues cross\-version interpretations has yet to be decided\.
 
 ## Pale coordination\-learning profile {#pale-coordination-learning-profile}
 
@@ -68,7 +69,7 @@ The projection is evidence about Scope's edit history\. Reckon cannot change, ac
 
 ## Refusal and containment cases {#refusal-and-containment-cases}
 
-An artifact must say ablation attribution or intervention contrast unless the causal\-evidence profile is met\. The implemented `ABLATION` credit policy uses positive measured deltas; names such as `CausalScore` still appear in the laboratory, but establish no causal interpretation\. Test that a bare ablation delta, influence proxy, enum name or normalised score cannot acquire a causal label merely by passing through an API\. Earlier saved records keep their original vocabulary and source revision\.
+Unless the experiment meets the causal\-evidence profile, an artifact must label its result as an ablation attribution or an intervention contrast\. The implemented `ABLATION` credit policy uses positive measured deltas; names such as `CausalScore` still appear in the laboratory, but establish no causal interpretation\. Test that a bare ablation delta, influence proxy, enum name or normalised score cannot acquire a causal label merely by passing through an API\. Earlier saved records keep their original vocabulary and source revision\.
 
 Test direct access to another owner's store, mixed provenance, split leakage, undeclared data or operations, forged manifests or exports, stale source evidence, budget overruns, missing uncertainty, hidden\-reasoning or private\-payload requests, causal overclaims and profile confusion\.
 

@@ -1,5 +1,6 @@
 ---
 title: "Debugger data and views"
+description: "Choose a debugger view by what your export contains."
 ---
 
 <a id="debugger&#45;data&#45;and&#45;views"></a>
@@ -18,7 +19,7 @@ For ordinary startup and import, use [Inspect an exported run](https://causality
 | How records are related | Record snapshots and any additional edges\. Supply a probe tied to the pair for a measured edge\. |
 | How outcome varies with cost | Measured outcome and cost points\. The application’s default frontier uses an operation\-count ratio\. |
 
-The server maps native Rust operations into memory events and retains the complete source operation for inspection\. It preserves event identity and sequence\. Raw logs do not include full record snapshots, wall\-clock times, task outcomes or paired probe evidence; those inputs remain absent\. Keep the original event log and task result together\.
+The server maps native Rust operations into memory events and retains the complete source operation for inspection\. It preserves event identity and sequence\. Raw logs carry no full record snapshots, wall\-clock times, task outcomes or paired probe evidence, so keep the original event log and task result together\.
 
 <Tabs>
 
@@ -55,7 +56,7 @@ The shared server projection handles write, read, prune, score\-update, compress
 
 ### \(B\) Relationship graph {#b-relationship-graph}
 
-The graph draws directed provenance links between records present in its snapshots\. The projection also accepts cycles in provenance or additional edges\. Read a cycle as a description of the supplied relationships\. Measuring mutual influence would require evidence for the corresponding pairs\.
+The graph draws each record's provenance links, the directed links between a record and the records it was made from, when both ends are in its snapshots\. The projection also accepts cycles in those links or in additional edges\. A cycle describes the supplied relationships; measuring mutual influence would need evidence for each pair\.
 
 **Edge Types**:
 
@@ -134,7 +135,7 @@ The panel renders the report it receives for detected A→B and B→C paths with
 
 ### \(F\) Representation Drift Panel \(optional\) {#f-representation-drift-panel-optional}
 
-This panel remains a proposed extension; it is not a current application view\. A future embedding could:
+This panel is a proposed extension\. A future embedding could:
 
 - track chosen spectral stats over time/layers
 - flag collapse/drift correlated with failure
@@ -144,17 +145,17 @@ This panel remains a proposed extension; it is not a current application view\. 
 
 ## Diagnose a task failure {#diagnose-a-task-failure}
 
-Trace a suspected failure from the write to the read at the decision point, then check the task outcome\. The timeline and provenance graph can tell you what to test\. Run a properly timed intervention to measure the record’s contribution\.
+Trace a suspected failure from the write to the read at the decision point, then check the task outcome\. The timeline and relationship graph can tell you what to test\. Run a properly timed intervention to measure the record’s contribution\.
 
 The retained [key\-door demonstration](/reckon/debugger/key-door-example) provides a small example\. Import its run directory, select it and use **Next event** to inspect all eleven operations, starting with event ID zero\. For the first blue cue, write event 4 at step 24 and read event 5 at step 26 name the same record; event 6 at step 29 changes its utility from 0 to 0\.1\. Event 7 removes it at step 33\. **Source operation** exposes each complete original log entry\. The two operations at step 24 and the two at step 33 remain separately selectable in sequence order\.
 
-The imported result shows **3 episodes \| 67% success**\. The inspector reports wall time and snapshot attribution as **Not recorded** because the export supplies logical steps and no record snapshots\. The two successful episodes establish this run’s outcome; the write/read sequence alone does not establish the cue’s causal contribution or rank retention policies\.
+The imported result shows **3 episodes \| 67% success**\. The inspector reports wall time and snapshot attribution as **Not recorded** because the export supplies logical steps and no record snapshots\. The two successful episodes are this run’s outcome\. The write/read sequence shows the cue was stored and retrieved; measuring its contribution takes the timed intervention described above, and the sequence alone does not rank retention policies\.
 
 Representation drift needs separately measured representation data\. The proposed drift panel does not yet provide that diagnosis\.
 
-## 3\. Output Artifacts {#3-output-artifacts}
+## Keep a run's outputs together {#keep-a-run-s-outputs-together}
 
-Callers preserve the task configuration, result and event log together\. The [replay comparison](https://causality.in/reckon/compare-replay-budgets/) shows one complete layout\. A notebook may separately save figures or a summary\. The debugger application does not automatically export an HTML report or paper screenshots; the presence of those outputs is a property of the particular producer, not the import operation\.
+Callers preserve the task configuration, result and event log together\. The [replay comparison](https://causality.in/reckon/compare-replay-budgets/) shows one complete layout\. A notebook may separately save figures or a summary\. An HTML report or paper screenshot comes from whichever producer made it; the debugger application imports a run and exports neither automatically\.
 
 ## Implementation {#implementation}
 

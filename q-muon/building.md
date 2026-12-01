@@ -1,5 +1,6 @@
 ---
 title: "Building"
+description: "Run these commands from the repository root."
 ---
 
 <a id="building"></a>

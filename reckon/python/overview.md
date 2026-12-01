@@ -1,5 +1,6 @@
 ---
 title: "Reckon Main Module"
+description: "Use CausalMemoryManager to write observations, retrieve relevant records and update their utility after an outcome."
 ---
 
 <a id="reckon&#45;main&#45;module"></a>
@@ -72,9 +73,9 @@ The [architecture guide](/reckon/architecture) follows the Python/Rust boundary 
 
 ## Follow the implementation {#follow-the-implementation}
 
-The [memory\-manager guide](/reckon/memory-manager#integrate-the-python-manager) owns the write/read paths and the Python/Rust boundary: Python filters queries while Rust retains the live record objects, fixed admission costs, priorities, retention selection and the event buffer\. Live cost metadata can change without changing admitted accounting\. The [architecture guide](/reckon/architecture) follows the complete component and build relationships\.
+The [memory\-manager guide](/reckon/memory-manager#integrate-the-python-manager) owns the write/read paths and the Python/Rust boundary: Python filters queries while Rust retains the live record objects, fixed admission costs, priorities, retention selection and the event buffer\. A record's live cost metadata can change after admission, and the cost charged at admission stays fixed\. The [architecture guide](/reckon/architecture) follows the complete component and build relationships\.
 
-Use the [generated core and memory API](https://docs.causality.in/reckon/python-api) for exact current signatures and docstrings\. The [reference build](/reckon/contributing/python-reference) uses the selected source and its real extension; authored examples and experiment explanations remain in these guides\.
+Use the [generated core and memory API](https://docs.causality.in/reckon/python-api) for exact current signatures and docstrings\. The [reference build](/reckon/contributing/python-reference) is built from the source you check out, with its compiled extension; the authored examples and explanations of experiments stay in these guides\.
 
 ## Integration {#integration}
 
@@ -96,7 +97,7 @@ The [visualization module](/reckon/debugger/server) owns the import, live regist
 
 2. **Event Logger Capacity**: The ring buffer has fixed capacity \(default 10,000\)\. Events are overwritten when full\.
 
-3. **Policy Selection**: Built\-in Python policies call the kernel's shared selector\. Python and Rust wrappers can choose different named rankings, including raw utility versus utility per byte\. Name the rule in comparisons; a shared policy name does not imply the same ranking\. Custom Python policies still implement `RetentionPolicy`\.
+3. **Policy Selection**: Built\-in Python policies call the kernel's shared selector\. The Python and Rust wrappers can pick different rankings under one policy name, for example raw utility in one and utility per byte in the other, so name the ranking rule in comparisons\. Custom Python policies still implement `RetentionPolicy`\.
 
 4. **Episode Boundaries**: Call `cmm.set_episode()` at episode start to reset state and update logger context\.
 

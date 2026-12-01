@@ -1,5 +1,6 @@
 ---
 title: "MUON"
+description: "A caller that swaps one model for another needs the same calls from both."
 ---
 
 <a id="muon"></a>
@@ -22,7 +23,7 @@ Compile the type re\-export and, optionally, the paper stating the proposed rese
 
 <Card href="https&#58;&#47;&#47;causality&#46;in&#47;muon&#47;computation&#45;state&#45;and&#45;learning&#47;" title="Understand the reasoning problem" id="gazette-layout-1">
 
-Follow a road notice into the next route answer and see how different units would be compared\.
+Follow one worked example, from a road notice to the route answer that comes next, and see how different units would be compared\.
 
 </Card>
 
@@ -30,13 +31,13 @@ Follow a road notice into the next route answer and see how different units woul
 
 ## A unit is anything that fills the slot {#a-unit-is-anything-that-fills-the-slot}
 
-The slot is the common interface a caller would use\. An adapter would translate these five sets of calls to a model backend\.
+The slot is the common interface a caller uses\. An adapter translates these five sets of calls to a model backend\.
 
-Each unit would have its own state space and an observer interface pairing MONAD coarse\-grainings with record channels\. A coarse\-graining specifies the view of state an observer can distinguish; the channel carries the resulting records to a store maintained by its owner\. A declared view need not expose the model's complete internal state\.
+Each unit has its own state space and an observer interface pairing MONAD coarse\-grainings with record channels\. A coarse\-graining specifies the view of state an observer can distinguish; the channel carries the resulting records to a store maintained by its owner\. A declared view need not expose the model's complete internal state\.
 
 - **Inference\.** Answer a request in one shot or as a stream, with explicit sampling parameters and seed behavior\.
 - **State\.** Describe the state space and expose a snapshot at a declared fidelity: an opaque checkpoint, a summary such as cache occupancy, or typed internal state\. A backend that can expose only a summary must say so\.
-- **Observers\.** Emit records ordered by episode, step and sequence, with input and output digests and resource use\. A store can retain those records independently; the unit does not decide its retention policy\.
+- **Observers\.** Emit records ordered by episode, step and sequence, with hashes of the input and output and the resources used\. A store can keep those records on its own, and the unit does not decide its retention policy\.
 - **Budgets\.** Estimate demand and refuse work without an admissible request and a live matching reservation\. Silent truncation would change the work the caller asked for\.
 - **Lifecycle\.** Initialize, participate in a caller\-driven loop, checkpoint, restore and shut down\. Checkpoint fidelity is explicit, so a caller knows what can be recovered\.
 
@@ -65,7 +66,7 @@ The request fits all three ceilings\. Suppose two requests both pass against the
 
 Accuracy uses a different comparison\. If the caller tolerates error up to 0\.05, a guaranteed maximum error of 0\.02 fits; a guarantee of 0\.08 does not\. Error tolerance is not a quantity to reserve, and the estimator cannot relax it to make a request fit\.
 
-A unit must refuse an expired or mismatched reservation rather than continuing under an old allocation\. [HENA's allocator design](https://github.com/getHarshOnline/HENA/blob/main/docs/index.md#availability-and-reservations-belong-to-the-allocator) keeps the holder, work and generation identities, lease transitions and recovery cases together\. Those records are defined with the first shared pool; they prevent concurrent callers from spending the same capacity and identify the allocation an interrupted request held\.
+A unit must refuse an expired or mismatched reservation rather than continuing under an old allocation\. [HENA's allocator design](https://github.com/getHarshOnline/HENA/blob/main/docs/index.md#availability-and-reservations-belong-to-the-allocator) keeps the holder, work and generation identities, lease transitions and recovery cases together\. Those records get their definition when the first shared pool is built; they keep concurrent callers from spending the same capacity and identify the allocation an interrupted request held\.
 
 Before mapping MONAD's compatibility `ResourceVector` into these records, define the meaning and ordering of the legacy `epsilon` coordinate and version that mapping\. Do not interpret `epsilon` as a maximum\-error guarantee without that definition\. Comparing two vectors cannot authorise a run\.
 

@@ -1,5 +1,6 @@
 ---
 title: "Mathematical Core"
+description: "Home | Prev: Overview | Next: Operational Causality"
 ---
 
 <a id="mathematical&#45;core"></a>
@@ -12,7 +13,7 @@ Use this chapter to interpret influence diagnostics, compare retention policies 
 
 ## Where the foundations live {#foundational-axioms-monad}
 
-[MONAD](https://causality.in/monad/descriptions-and-repair/) owns the state space and measure\-preserving evolution, invariant fine\-grained entropy, observer interface, reliable\-record criterion, detectable influence and information bounds\. Its [formal reference](https://github.com/getHarshOnline/MONAD/blob/main/formal/README.md#notation-correspondence) locates the definitions and proofs; its [kernel reference](https://github.com/getHarshOnline/MONAD/blob/main/docs/kernel.md#compare-a-type-with-its-formal-reference) maps Rust types to those declarations or names a missing counterpart\. Neither a resolved reference nor Reckon’s handwritten Python interfaces establishes implementation conformance\. This chapter explains what a Reckon experiment must supply and what its diagnostics can report; the full paper remains private pending publication\.
+[MONAD](https://causality.in/monad/descriptions-and-repair/) owns the state space and measure\-preserving evolution, invariant fine\-grained entropy, observer interface, reliable\-record criterion, detectable influence and information bounds\. Its [formal reference](https://github.com/getHarshOnline/MONAD/blob/main/formal/README.md#notation-correspondence) locates the definitions and proofs; its [kernel reference](https://github.com/getHarshOnline/MONAD/blob/main/docs/kernel.md#compare-a-type-with-its-formal-reference) maps Rust types to those declarations or names a missing counterpart\. A reference that resolves shows where a definition lives, and Reckon’s Python interfaces are written by hand; neither shows that the code conforms to the definition\. This chapter explains what a Reckon experiment must supply and what its diagnostics can report; the full paper remains private pending publication\.
 
 -----
 
@@ -96,7 +97,7 @@ The library does not infer transitive closure from recorded pairs\.
 
 If downstream logic requires closure, it must be computed **explicitly** with an associated cost and uncertainty model\. Closure computation is still planned\. The [relationship graph](/reckon/debugger#b-relationship-graph) describes how the view filters snapshot edges and handles separately supplied edges\.
 
-**Planned closure modes** \(not yet implemented in the library\):
+**Planned closure modes**:
 
 | Mode | Description | Trade\-off |
 | --- | --- | --- |
@@ -163,7 +164,7 @@ A q\-value describes the estimated false\-discovery rate associated with calling
 
 <Note>
 
-**Correction does not establish transitivity\.** Correcting the error rate across tests does not make detected paths compose\. The result is still a graph of pairwise decisions\.
+**Correction leaves the graph pairwise\.** As with significance above, correcting the error rate across tests still gives a graph of pairwise decisions whose detected paths need not compose\.
 
 </Note>
 
@@ -180,7 +181,7 @@ digest = hashlib.sha256(artifact).hexdigest()
 
 The canonical profile adds `schema_version: "reckon.transitivity-report/v1"` to the report\. It sorts violations by the event triple, breaks repeated\-triple ties by the complete encoded entry and retains duplicate entries\. Object keys sort lexically; Python JSON uses compact separators, ASCII string escapes and its finite\-number spelling\. Event identifiers keep their exact Unicode sequences, and numeric representations such as `1` and `1.0` remain distinct\. NaN and either infinity are refused\. Serialization leaves the original report unchanged\.
 
-The digest covers the report's supplied fields, including significance and correction metadata\. Those labels still do not change the pair decisions or perform statistical correction\. Keep the source records, resource configuration and implementation revision with the artifact when another run must reproduce it\. Missing endpoint values remain `null`, distinct from a measured zero or a value below threshold\.
+The hash covers the report's supplied fields, including the significance and correction metadata; as noted above, those labels leave the pair decisions unchanged and perform no statistical correction\. Keep the source records, resource configuration and implementation revision with the artifact when another run must reproduce it\. Missing endpoint values remain `null`, distinct from a measured zero or a value below threshold\.
 
 -----
 
@@ -265,7 +266,7 @@ $$
 
 where $\delta$ \= overflow amount to free\.
 
-This is a knapsack\-style optimization and is NP\-hard in general\. The [Python `UtilityPolicy`](/reckon/source/src/reckon/memory/policies-py) selects the kernel's greedy utility\-per\-cost heuristic\. The [Rust `UtilityPolicy`](/reckon/source/kernel/src/policies-rs) selects its raw\-utility rule instead\. Neither policy solves the general optimization problem, and sharing the kernel does not make those two rankings equivalent\.
+This is a knapsack\-style optimization and is NP\-hard in general\. The [Python `UtilityPolicy`](/reckon/source/src/reckon/memory/policies-py) selects the kernel's greedy utility\-per\-cost heuristic\. The [Rust `UtilityPolicy`](/reckon/source/kernel/src/policies-rs) selects its raw\-utility rule instead\. Neither policy solves the general optimization problem, and, like the evidence rules above, the two keep their own rankings while sharing the kernel\.
 
 > **Code**: See [`RetentionPolicy`](/reckon/source/src/reckon/memory/policies-py) and Rust implementation in [`kernel/src/policies.rs`](/reckon/source/kernel/src/policies-rs)\.
 

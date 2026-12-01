@@ -16,7 +16,7 @@ Agents have finite memory\. What should they remember? Reckon's starting problem
 
 The task writes an observation, retrieves records when it needs them and reports an outcome\. Reckon tracks which records were returned, assigns them credit and updates their utility through a moving average\. When memory fills, the selected retention policy chooses what to discard under byte and slot limits\. Learned utility per byte is one policy; oldest first and least recently used supply simple comparisons\. The [memory manager design](/reckon/memory-manager) explains the choices and the other resource limits still to enforce\.
 
-But finding out what caused a difference is not free\. A probe runs matched trials with and without a record, reports the difference and its uncertainty, and counts both arms’ episodes and elapsed time\. Ablation attribution and influence proxies do not by themselves identify causal effects; every causal interpretation needs its stated intervention, assumptions and controls\. The [benchmark account](/reckon/tasks-and-benchmarks) keeps the completed comparisons, including a small Tutor gain over learned utility at substantial probing cost\. Whether the measurement earns its cost remains a question to test\.
+But finding out what caused a difference is not free\. A probe runs matched trials with and without a record, reports the difference and its uncertainty, and counts both arms’ episodes and elapsed time\. Ablation attribution and influence proxies do not by themselves identify causal effects; every causal interpretation needs its stated intervention, assumptions and controls\. The [benchmark account](/reckon/tasks-and-benchmarks) keeps the completed comparisons, including a small Tutor gain over learned utility at substantial probing cost\. Whether the measurement earns its cost is a question to test\.
 
 ## A quick example {#a-quick-example}
 
@@ -47,11 +47,11 @@ print(f"Utility: {memory.get_record(record_id).utility.value:.3f}")
 # The selected policy removes the lowest utility per byte when space runs out.
 ```
 
-This prints `key is in room A` and `Utility: 0.100`: one returned record receives all the credit, and the default update blends 10% of its credited outcome with 90% of its previous utility\. The outcome is supplied here; the example demonstrates the update, not an agent opening a door or proof that the record helped\. A real task supplies its observed outcome\. The [complete integration guide](/reckon/python/overview#connect-retrieval-to-an-outcome) explains context lifetime, empty retrievals and carrying memory between episodes\. Direct `update_score()` calls can still supply a score explicitly; compare those separately from learned utility\. See [budget enforcement](/reckon/memory-manager#budget-enforcement) for write validation and resource limits\.
+This prints `key is in room A` and `Utility: 0.100`: one returned record receives all the credit, and the default update blends 10% of its credited outcome with 90% of its previous utility\. The outcome is supplied here, so the example shows the utility update on its own, not proof that the record helped; a real task supplies its observed outcome\. The [complete integration guide](/reckon/python/overview#connect-retrieval-to-an-outcome) explains context lifetime, empty retrievals and carrying memory between episodes\. Direct `update_score()` calls can still supply a score explicitly; compare those separately from learned utility\. See [budget enforcement](/reckon/memory-manager#budget-enforcement) for write validation and resource limits\.
 
 ## The core idea {#the-core-idea}
 
-The framework studies resource\-relative detectable influence: which allowed interventions produce a detectable outcome difference under a memory budget, compute limit and noise floor\. A scorer's label or observed difference alone does not establish that relation\. This connects information theory \(channel capacity\) with engineering \(memory budgets\)\.
+The framework studies resource\-relative detectable influence: which allowed interventions produce a detectable outcome difference under a memory budget, compute limit and noise floor\. This connects information theory \(channel capacity\) with engineering \(memory budgets\)\.
 
 ## What you get {#what-you-get}
 
@@ -59,10 +59,10 @@ The framework studies resource\-relative detectable influence: which allowed int
 | --- | --- |
 | **Causal Memory Manager** | Write, read, score and prune records under budget constraints |
 | **Four benchmark tasks** | Key and door, a hidden\-mode bandit, continual classification and a tutoring loop |
-| **Debugger** | Event timeline, attribution graph and budget\-versus\-performance frontier |
+| **Debugger** | Event timeline, relationship graph and budget\-versus\-performance frontier |
 | **Framework** | The ideas and the design, in [`docs/`](/reckon/overview) |
 
-`reckon compare` runs declared tasks, policies, budgets and seeds and saves outcomes, spread, storage and elapsed time\. The [reproducibility guide](/reckon/reproducibility) owns its configuration and the [eight notebooks](/reckon/notebooks) provide worked experiments\. The debugger shows saved or live laboratory events; it does not decide which policy to adopt\.
+`reckon compare` runs declared tasks, policies, budgets and seeds and saves outcomes, spread, storage and elapsed time\. The [reproducibility guide](/reckon/reproducibility) owns its configuration and the [eight notebooks](/reckon/notebooks) provide worked experiments\. The debugger shows saved or live laboratory events; choosing a policy stays with you\.
 
 ## Beyond the laboratory {#beyond-the-laboratory}
 

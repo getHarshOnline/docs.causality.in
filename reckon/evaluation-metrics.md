@@ -1,5 +1,6 @@
 ---
 title: "Evaluation Metrics"
+description: "Decide whether you are comparing policies, reporting memory activity or testing a record’s contribution."
 ---
 
 <a id="evaluation&#45;metrics"></a>
@@ -73,7 +74,7 @@ The proposed record\-contribution protocol asks whether removing a record or rep
 | Counterfactual sensitivity | Outcome difference under the specified replacement or removal\. |
 | Useful memory rate | Fraction of stored items retrieved and shown to affect a decision\. Access counts alone do not establish that effect\. |
 
-Only measured `ablation_delta` or `counterfactual_delta` values can supply intervention evidence; report `influence_proxy` separately\. An identified causal effect also needs a declared estimand, identification assumptions, negative controls, repeated runs and an uncertainty interval\. A metric name, the `ABLATION` credit policy, matched seeds or a p\-value cannot supply those conditions\.
+Only measured `ablation_delta` or `counterfactual_delta` values can supply intervention evidence; report `influence_proxy` separately\. An identified causal effect also needs a declared estimand \(the exact effect you mean to measure\), identification assumptions, negative controls, repeated runs and an uncertainty interval\. A metric name, the `ABLATION` credit policy, matched seeds or a p\-value cannot supply those conditions\.
 
 The working evaluator below implements one removal test\. Its aggregate denominators differ from these proposed whole\-store targets, and replacement remains unsupported\.
 
@@ -84,10 +85,10 @@ The working evaluator below implements one removal test\. Its aggregate denomina
 1. **Setup**: Fix the task configuration, policy, budget, seed set and episodes per arm\. Factories must return fresh instances\. The evaluator snapshots declared task configuration, every budget field and policy configuration, then checks each arm against that snapshot\. Tasks must derive their randomness from the supplied seed\.
 2. **Select the record**: An exact ID is accepted when it exists in both runs\. For task\-created records with fresh UUIDs, pass `record_selector` and use `record_id` as a stable report label\. At the first read whose candidates match, the selector must identify exactly one record; multiple matches or a target that never reaches a read fail the evaluation\.
 3. **Apply the intervention**: The baseline retains the candidate\. The other arm calls `prune` before access, logging or credit assignment, checks its success and verifies that the record is absent\. The read then resolves again, so a ranked query can return its next candidate\. An explicit\-ID read returns no match for the removed ID\.
-4. **Verify the pair**: Both arms must reach the same read ordinal with matching selected payload, creation step, episode, cost, tags, source operation, utility, measured scores and metadata\. Their digest excludes generated UUIDs and provenance input IDs; the selector supplies logical identity\. A mismatch raises instead of returning a result\. The report retains seeds, episodes per arm, both actual IDs, the shared target digest, removal status and both outcomes\.
+4. **Verify the pair**: Both arms must reach the same read ordinal with matching selected payload, creation step, episode, cost, tags, source operation, utility, measured scores and metadata\. The hash that compares them leaves out generated UUIDs and provenance input IDs, since the selector supplies logical identity\. A mismatch raises instead of returning a result\. The report retains seeds, episodes per arm, both actual IDs, the shared target hash, removal status and both outcomes\.
 5. **Measure the difference**: Delta is baseline mean minus intervention mean, using a finite outcome where higher is better\. A paired two\-sided permutation test enumerates sign patterns up to 10,000; larger sets use 10,000 seeded draws\. `is_significant` requires both the configured absolute effect threshold and p \< alpha\. `is_useful` additionally requires a strictly positive delta at or above the threshold\.
 
-Only `ABLATE` executes\. `MASK` and `REPLACE` raise before task execution; their enum values do not imply support\. The intervention removes one record instance at its first eligible read\. A later replacement record is allowed, so this does not measure permanent suppression of the same fact\. All four built\-in tasks support this read\-boundary intervention\. Tutor reuses successful hints across episodes, so its comparison needs at least two episodes per arm; a one\-episode run with no eligible record fails explicitly\.
+Only `ABLATE` executes; `MASK` and `REPLACE` exist as enum values and raise before task execution\. The intervention removes one record instance at its first eligible read\. A later replacement record is allowed, so this does not measure permanent suppression of the same fact\. All four built\-in tasks support this read\-boundary intervention\. Tutor reuses successful hints across episodes, so its comparison needs at least two episodes per arm; a one\-episode run with no eligible record fails explicitly\.
 
 For example, evaluate a task\-created key without pretending its UUID survives a fresh run:
 
@@ -114,7 +115,7 @@ The report preserves per\-record deltas, trial counts and permutation p\-values\
 
 The separate [`Prober`](/reckon/source/src/reckon/metrics/probe-py) calls `run_fn(ablated_ids, seed)` twice per trial: `([], seed)` for the baseline and `([record_id], seed)` for removal\. Each arm must start from the same task state; the caller owns removing the requested record after setup and before its use\. Both arms must execute; precomputed unmatched baselines are refused\. Replacement and shuffle requests raise before the runner is called\. `probe_episodes` counts both arms, `probe_wall_time_s` measures the entire probe including statistics, and the returned configuration includes the actual first seed when one was generated\.
 
-Tests and intervals use the paired differences\. The permutation test swaps labels within pairs \([paired permutation design](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.permutation_test.html)\); it enumerates all sign patterns when they fit the configured resample count and otherwise samples them\. The t\-test is a one\-sample test of differences against zero, equivalent to the [paired t\-test](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ttest_rel.html)\. Bootstrap resamples differences and centers its null draws at zero\. Intervals are normal approximations for permutation, Student\-t for t\-tests and percentile bootstrap for bootstrap\. Their assumptions and finite\-sample limits still apply; a matched seed alone does not identify causation\.
+Tests and intervals use the paired differences\. The permutation test swaps labels within pairs \([paired permutation design](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.permutation_test.html)\); it enumerates all sign patterns when they fit the configured resample count and otherwise samples them\. The t\-test is a one\-sample test of differences against zero, equivalent to the [paired t\-test](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.ttest_rel.html)\. Bootstrap resamples differences and centers its null draws at zero\. Intervals are normal approximations for permutation, Student\-t for t\-tests and percentile bootstrap for bootstrap\. Their assumptions and finite\-sample limits apply\.
 
 Fixed sampling uses `n_trials` pairs\. Adaptive sampling applies only when both `adaptive_sampling` and `early_stopping` are true; otherwise the run uses `n_trials`\. Adaptive sampling checks at `min_trials`, successive doublings, `n_trials` clipped to the allowed range, and `max_trials`\. It stops for a significant difference or an interval wholly within `±delta_threshold`; otherwise it reaches the maximum\. Before the across\-record correction, p\-values are multiplied by the number of scheduled looks and intervals use `alpha / looks`\. This Bonferroni adjustment covers the planned repeated looks subject to each test’s assumptions; the approximate intervals are not exact confidence sequences\. `Evidence.p_value` is therefore the look\-adjusted value, while `p_value_adjusted` additionally applies the configured correction across records\. Benjamini–Hochberg assumes independence or the appropriate positive dependence across tests; shared seeds do not establish that assumption\. Choose Bonferroni when arbitrary dependence must be covered\. Both significance flags are two\-sided; usefulness still requires the signed outcome comparison\. The [debugger graph](/reckon/debugger#b-relationship-graph) displays supplied evidence and does not execute these probes\.
 
@@ -124,11 +125,11 @@ Use the task outcome to test whether a record helped\. A model's opinion that a 
 
 ## Diagnostic goals {#diagnostic-goals}
 
-Time to diagnose a failure is a qualitative measure in early versions\. A later diagnostic comparison should also count which failures it can detect automatically: a missing cue, wrong retrieval, budget waste or drift\. These are evaluation goals, not fields computed by the helpers above\.
+Time to diagnose a failure is judged qualitatively today\. A later diagnostic comparison should also count which failures it can detect automatically: a missing cue, wrong retrieval, budget waste or drift\. These are evaluation goals, not fields computed by the helpers above\.
 
 ## Probe Cost Accounting {#probe-cost-accounting}
 
-Report task and probe episodes together, with their full elapsed time\. [`ProbeCostTracker`](/reckon/source/src/reckon/metrics/probe_costs-py) measures the bracketed probe time; the caller supplies base costs and records calls, episode counts, environment steps and evaluated records\. A tracking label does not execute an intervention or establish its benefit\.
+Report task and probe episodes together, with their full elapsed time\. [`ProbeCostTracker`](/reckon/source/src/reckon/metrics/probe_costs-py) measures the bracketed probe time; the caller supplies base costs and records calls, episode counts, environment steps and evaluated records\. Running the intervention and measuring its benefit belong to the protocol above\.
 
 ### Probe Cost Metrics {#probe-cost-metrics}
 
@@ -216,6 +217,6 @@ Probe costs are defined in [`protos/reckon/events.proto`](/reckon/source/protos/
 
 A frontier compares declared costs and outcomes\. Choose the outcome explicitly and keep its producer, units and direction with the comparison\. The [dictionary and notebook helpers](/reckon/python/metrics#selecting-a-frontier-outcome) retain the axis names and reject missing or nonfinite measurements\. An observed zero stays zero; an absent accuracy value cannot become success rate or a measured zero\. This prevents an incomplete row from appearing artificially cheap or successful\.
 
-The notebook efficiency helper also requires a named outcome\. Its overhead\-weighted value is that outcome multiplied by one minus the fraction of episodes spent probing\. That arithmetic does not establish a causal effect or decide whether the measurement cost is worthwhile\.
+The notebook efficiency helper also requires a named outcome\. Its overhead\-weighted value is that outcome multiplied by one minus the fraction of episodes spent probing\. That arithmetic does not establish a causal effect; whether the measurement is worth that cost is a decision you make from the whole comparison\.
 
 For helper inputs, serialization and integration with tasks, use the [metrics reference](/reckon/python/metrics)\. The future service that returns signed evaluation artifacts has a separate [planned contract](/reckon/evaluation-contract)\.

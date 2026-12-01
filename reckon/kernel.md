@@ -128,13 +128,13 @@ Type stubs in `src/reckon/_rust.pyi` provide IDE support\.
 | `read()` | \< 50us | Via HashMap lookup |
 | `select_for_pruning(10K)` | \< 1ms | Via BinaryHeap |
 
-The timings are design targets\. The listed data structures explain the implementation; they do not establish measured latency or attainment of those targets\.
+These are design targets\. The Mechanism column explains the implementation; it does not establish measured latency or attainment of those targets\.
 
 ### Measure the native store {#measure-the-native-store}
 
 Run `cargo bench --manifest-path kernel/Cargo.toml --bench store_bench -- --noplot` from the repository root\. The benchmark measures three batches: inserting 1,000 prepared 100\-byte records, reading 100 evenly spaced keys from 1,000 records, and selecting 100 records from a 10,000\-record store\. Selection identifies records totaling 10,000 bytes and leaves them stored\. The read keys are fixed, not random\.
 
-Fixture construction is outside the timed operations\. Insertion also excludes destruction of the resulting store; reads include cloning and dropping each returned record, and selection includes restoring the index and dropping the returned IDs\. Criterion uses 30 samples with a one\-second warmup and three\-second measurement window per case\. Its estimates and raw samples go under `kernel/target/criterion/`\. Batch timings and per\-record throughput are different quantities; neither establishes the Python API's latency or a memory\-policy benefit\.
+Fixture construction is outside the timed operations\. Insertion also excludes destruction of the resulting store; reads include cloning and dropping each returned record, and selection includes restoring the index and dropping the returned IDs\. Criterion uses 30 samples with a one\-second warmup and three\-second measurement window per case\. Its estimates and raw samples go under `kernel/target/criterion/`\. Batch timings and per\-record throughput are different quantities, and neither establishes the Python API's latency or a memory\-policy benefit\.
 
 The [15 November 2026 measurement](/reckon/source/kernel/benches/results/2026-11-15-macos-arm64-json) retains the raw samples, estimates, source hashes and toolchain\. It predates the direct\-insert cost and overflow checks\. On an Apple M4 Max with macOS ARM64 and Rust 1\.94\.0, while other development work was active, the estimated batch times were:
 
@@ -158,7 +158,7 @@ The current kernel keeps records and events in memory\. The following choices ar
 
 **Batch statistics\.** Consider `faer` for the probe's numerical batches only when profiling a measured experiment identifies those calculations as a material cost\. Measure that cost separately from running the paired task episodes, copying memory and collecting results\. A faster calculation must preserve the experiment's estimates and uncertainty; the [reproducibility guide](/reckon/reproducibility#measure-retained-records-before-pruning) defines the comparison it serves\. `faer` is not a current dependency\.
 
-**Graph dependencies\.** The kernel has no runtime use of `petgraph` and no MONAD source dependency\. The resolved build still includes `petgraph` through `prost-build`, the protocol compiler listed in [Cargo\.toml](/reckon/source/kernel/Cargo-toml)\. That build dependency supplies no graph capability to Reckon's record store\. Add a runtime graph representation only for an identified operation and its data requirements\.
+**Graph dependencies\.** The kernel has no runtime use of `petgraph` and no MONAD source dependency\. The resolved build includes `petgraph` only through `prost-build`, the protocol compiler listed in [Cargo\.toml](/reckon/source/kernel/Cargo-toml)\. Add a runtime graph representation only for an identified operation and its data requirements\.
 
 **Durable records and replay\.** A future laboratory store must define what survives a restart and retain enough record state and ordered operations to reconstruct the run it promises to replay\. The current event ring can overwrite entries and omits full record state; `RecordStore.fork()` makes an independent in\-memory trial\. The debugger's [RunStore](/reckon/debugger/server) saves supplied event files and summaries for viewing\. Those exports remain useful, but recovering the live manager requires a separate persistence and replay contract, including how an interrupted write is handled\.
 
@@ -182,7 +182,7 @@ Set `PROTOC` to an executable path to select a compiler explicitly\. `PROTOC_INC
 (cd kernel && cargo build)
 ```
 
-This builds the Rust API without PyO3\. The daemon and Rust re\-export consumers use that default\. The kernel has no sibling source dependency\. MONAD remains the manual’s source of formal definitions; no implemented kernel path uses its types\. Use `cargo check --features python` in `kernel/` when checking the binding without extension\-module linking\.
+This builds the Rust API without PyO3\. The daemon and Rust re\-export consumers use that default\. The kernel builds without a sibling checkout\. MONAD supplies the manual’s formal definitions, and no implemented kernel path uses its types\. Use `cargo check --features python` in `kernel/` when checking the binding without extension\-module linking\.
 
 Run `cargo test --manifest-path kernel/Cargo.toml --test store_properties` for the exhaustive small\-state checks\. They compare 32,768 length\-five operation traces with an independent map, checking replacement, removal, utility/access updates, pruning, rebuilding, accounting and repeatable priority selection\. A second property checks all 341 cost vectors of up to four records over zero, small and large costs, across 13 policy configurations and feasible or infeasible byte/slot pressures\. These tests cover valid input domains; `RecordStore` leaves admission limits to its caller\.
 

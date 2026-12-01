@@ -1,5 +1,6 @@
 ---
 title: "Problem and Context"
+description: "A task gets a clue early and a reward much later."
 ---
 
 <a id="problem&#45;and&#45;context"></a>
@@ -24,7 +25,7 @@ Under R, the agent can produce reliable records of only some events and perform 
 
 ## Success criteria {#success-criteria}
 
-The research goal is better performance at a fixed budget on laptop\-scale tasks, with the improvement surviving changes in the task\. Use operation logs to locate the records a task retrieved, then compare outcomes when a record is removed or replaced\. Count the extra trials and time spent measuring: a retention rule can improve the task's result while costing too much to be useful\. The [benchmark account](/reckon/tasks-and-benchmarks) keeps the completed comparisons and their limits; the broader benefit remains a question to test\.
+The research goal is better performance at a fixed budget on laptop\-scale tasks, with the improvement surviving changes in the task\. Use operation logs to locate the records a task retrieved, then compare outcomes when a record is removed or replaced\. Count the extra trials and time spent measuring: a retention rule can improve the task's result while costing too much to be useful\. The [benchmark account](/reckon/tasks-and-benchmarks) keeps the completed comparisons and their limits; the broader benefit is a question to test\.
 
 ## Implementation {#implementation}
 

@@ -1,5 +1,6 @@
 ---
 title: "MUON: Micro-Unit Operating Network"
+description: "A reasoning system made of many small units needs each unit to say what it can do, what it will refuse and what it costs, so that one unit can stand in for another and the swap can be judged."
 ---
 
 <a id="muon&#45;micro&#45;unit&#45;operating&#45;network"></a>
@@ -12,13 +13,13 @@ A unit that combines temporal processing with routed experts must give the tempo
 
 Today the repository holds the draft slot contract in `docs/`, the [research statement](/muon/source/paper/sections/00_problem_statement-tex), which sets out the proposed unit, its interface and the comparisons it must pass, and the `muon-kernel` crate, which only re\-exports MONAD's kernel\. `protos/muon/unit.proto` &#105;mports MONAD's state proto and declares no messages\. No unit coordinator or adapter exists: a conformance suite, then adapters for open\-weight models, are the problems in front of it\.
 
-## The kernel builds on MONAD {#the-kernel-builds-on-monad}
+## The guides cover the build and the slot design {#the-guides-cover-the-build-and-the-slot-design}
 
 The [build guide](/muon/building) gives the pinned MONAD dependency, kernel check and paper prerequisites\. The [developer overview](/muon/overview) explains the proposed slot, capabilities and resource admission\. For the adaptive\-unit question and learning examples, read [Computation, state and learning](https://causality.in/muon/computation-state-and-learning/)\.
 
 ## MUON sits between MONAD and HENA {#muon-sits-between-monad-and-hena}
 
-The research layers are `MONAD (calculus) → MUON (one unit) → HENA (many units)`\. Reckon is not the swarm's memory owner\.
+The research layers are `MONAD (calculus) → MUON (one unit) → HENA (many units)`\. Reckon does not own the swarm's memory\.
 
 | Repository | Relationship |
 | --- | --- |

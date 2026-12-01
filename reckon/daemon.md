@@ -1,5 +1,6 @@
 ---
 title: "Export observations from a local run"
+description: "The daemon keeps a shared in-memory record store and a separate, bounded account of each named run's observations."
 ---
 
 <a id="export&#45;observations&#45;from&#45;a&#45;local&#45;run"></a>
@@ -21,7 +22,7 @@ The daemon refuses `ALL`, `UNSPECIFIED` and unknown scopes\. It filters membersh
 
 `records_snapshot_json` is a UTF\-8 array of the generated Rust `Record` serialization: camelCase field names, numeric enum values, byte arrays for payloads, and nullable optional fields\. It is not protobuf JSON\. The schema retains nested records, costs, utility and score fields; the generated `TagValue` serialization nests its oneof under `value`\. Written string and list tags and ordered links, including their metadata bytes, survive storage, retrieval, credit updates and export\.
 
-No task, configuration, finish time, metric or performance result is invented: `summary` is absent\. Events, metric CSV and archive flags each return `UNIMPLEMENTED`; unrequested attachments remain absent or empty according to their protobuf presence\. `Probe` also remains unimplemented until a runner measures both comparison arms\. This record\-only export is not yet a complete debugger run bundle\.
+The export carries no task, configuration, finish time, metric or performance result, so `summary` is absent\. Events, metric CSV and archive flags each return `UNIMPLEMENTED`; unrequested attachments remain absent or empty according to their protobuf presence\. `Probe` also remains unimplemented until a runner measures both comparison arms\. This export carries records only; a complete debugger run bundle from the daemon is still to be built\.
 
 `--max-runs` defaults to 1,000 and `--max-run-bytes` to 67,108,864\. Both must be positive\. The byte limit counts each retained run ID, record ID, encoded JSON snapshot and two membership flags; it is a retained\-data budget, not a bound on allocator overhead, temporary copies or process memory\. A full budget refuses the operation before changing records or attribution\. The daemon does not evict another run to make room\. Snapshots survive record pruning but last only until the process exits; there is no persistence, automatic expiry or run deletion API\. Save the export before ending the daemon\.
 

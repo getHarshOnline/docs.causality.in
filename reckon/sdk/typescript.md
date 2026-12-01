@@ -1,5 +1,6 @@
 ---
 title: "@rtepl/reckon-client"
+description: "The Node.js client calls Reckon's laboratory daemon over gRPC and HTTP/2."
 ---
 
 <a id="rtepl&#45;reckon&#45;client"></a>

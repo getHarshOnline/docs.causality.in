@@ -1,5 +1,6 @@
 ---
 title: "Reckon Examples"
+description: "Start with Connect retrieval to an outcome to store one cue, retrieve it and update its utility from a supplied outcome."
 ---
 
 <a id="reckon&#45;examples"></a>

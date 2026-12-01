@@ -1,5 +1,6 @@
 ---
 title: "Reckon Debugger Application"
+description: "The application turns imported run events into three coordinated views: a timeline, a relationship graph and a cost/outcome plot."
 ---
 
 <a id="reckon&#45;debugger&#45;application"></a>
@@ -178,7 +179,9 @@ pnpm build
 
 Output: `dist/`
 
-From `viz-ui/`, `pnpm test:record-scores` exercises the actual inspector against the shared Python/TypeScript score cases\. It uses Playwright’s installed Chromium by default; `PLAYWRIGHT_CHANNEL=chrome pnpm test:record-scores` uses an installed Chrome\. The check covers proxy\-only, measured zero and negative, unscored and missing\-data cases without running an experiment\.
+### Check the inspector's scores {#check-the-inspector-s-scores}
+
+From `viz-ui/`, `pnpm test:record-scores` runs the actual inspector against the shared Python/TypeScript score cases\. It uses Playwright’s installed Chromium by default; `PLAYWRIGHT_CHANNEL=chrome pnpm test:record-scores` uses an installed Chrome\. The check covers proxy\-only, measured zero and negative, unscored and missing\-data cases without running an experiment\.
 
 ## Styling {#styling}
 

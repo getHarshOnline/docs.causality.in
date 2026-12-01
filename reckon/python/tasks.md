@@ -1,5 +1,6 @@
 ---
 title: "Reckon Tasks Module"
+description: "Choose a task to study a particular memory challenge, or implement BaseTask to add your own."
 ---
 
 <a id="reckon&#45;tasks&#45;module"></a>
@@ -12,7 +13,7 @@ Choose a task to study a particular memory challenge, or implement `BaseTask` to
 
 ### Task A: Key\-Door Navigation {#task-a-key-door-navigation}
 
-A grid\-navigation task with an early colored\-key cue and a later door choice\. A wall forces the controller through one of two doors\. It reads that episode's cue once, goes right for blue and left otherwise; green does not identify which door opens\. An absent cue therefore uses the same fixed left guess\. Each query attempt counts as a read, including an empty result\. Records can carry across episodes, but each choice asks for the current episode's key\. One slot holds that cue through its decision, so this workload checks memory use without necessarily distinguishing retention rankings\. The [task manual](/reckon/tasks-and-benchmarks) explains the controller and the exploratory comparison's limits\.
+A grid\-navigation task with an early colored\-key cue and a later door choice\. A wall forces the controller through one of two doors\. It reads that episode's cue once and goes right for blue and left otherwise\. Green does not identify which door opens, and an absent cue gets the same fixed left guess\. Each query attempt counts as a read, including an empty result\. Records can carry across episodes, but each choice asks for the current episode's key\. One slot holds that cue until its decision, so this workload checks that memory is used without necessarily telling retention rankings apart\. The [task manual](/reckon/tasks-and-benchmarks) explains the controller and the exploratory comparison's limits\.
 
 | Property | Value |
 | --- | --- |
@@ -101,7 +102,7 @@ flowchart LR
 
 ### Outcome credit {#outcome-credit}
 
-Key\-Door reports its final binary reward; Continual reports final mean accuracy; Tutor reports the fraction of misconceptions cleared\. Each divides that episode’s supplied outcome among records retrieved in its context\. Bandit clears retrieval credit at each arm choice and reports the resulting reward immediately\. These are learned utility signals, not measured record\-ablation effects\. Continual and Tutor label their hand\-supplied initial importance in record metadata instead of assigning it as learned utility; Tutor no longer increments utility by a hand\-set half point\. The importance\-only comparison can use that separate input\.
+Key\-Door reports its final binary reward; Continual reports final mean accuracy; Tutor reports the fraction of misconceptions cleared\. Each divides that episode’s supplied outcome among records retrieved in its context\. Bandit clears retrieval credit at each arm choice and reports the resulting reward immediately\. These are learned utility signals, not measured record\-ablation effects\. Continual and Tutor label their hand\-supplied initial importance in record metadata, apart from learned utility, and Tutor no longer adds a hand\-set half point to utility\. The importance\-only comparison can use that metadata as its input\.
 
 ### With CLI {#with-cli}
 
@@ -117,7 +118,7 @@ The `TASKS` registry in [`cli.py`](/reckon/source/src/reckon/cli-py) maps CLI na
 
 The four runners construct `PerformanceMetrics`, `MemoryEfficiencyMetrics` and a `diagnostics` dictionary with task\-specific names\. They do not automatically call the memory or usage/oracle helpers or invoke contract evaluation\. Key\-Door reports `successful_stored_key_episode_fraction`; Continual reports `one_minus_mean_forgetting`; Tutor distinguishes mean episode and pooled effective\-hint read fractions\. The exact producers and denominators are in [Tasks and Benchmarks](/reckon/tasks-and-benchmarks)\. Historical runs keep their original keys and source identity\.
 
-Keep raw episode data and the producer with each value\. A usage association, oracle label and measured intervention contrast establish different things; the [metrics guide](/reckon/python/metrics) explains the helper and evaluator paths\.
+Keep raw episode data and the producer with each value\. A usage association, an oracle label and a measured intervention contrast establish different things; the [metrics guide](/reckon/python/metrics) explains the helper and evaluator paths\.
 
 <a id="task&#45;design&#45;principles"></a>
 
@@ -178,7 +179,7 @@ Implement the `BaseTask` interface when adding a runner\. For a concrete example
 
 4. **Step Synchronization**: Call `cmm.set_step()` before each memory operation for correct timestamps\.
 
-5. **Metric Computation Order**: The current runners construct metrics from their own counters\. An optional `MemoryEfficiencyMetrics.from_cmm()` call drains the event log; preserve required events before that consumption and inspect the [helper's expected event shape](/reckon/python/metrics#memoryefficiencymetrics)\.
+5. **Metric Computation Order**: The current runners construct metrics from their own counters\. An optional `MemoryEfficiencyMetrics.from_cmm()` call drains the event log; save the events you need before calling it, and check the [helper's expected event shape](/reckon/python/metrics#memoryefficiencymetrics)\.
 
 <a id="further&#45;reading"></a>
 

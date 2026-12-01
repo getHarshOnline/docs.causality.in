@@ -1,5 +1,6 @@
 ---
 title: "Key-door export demonstration"
+description: "Three episodes executed once on 16 November 2026 from Reckon source 06e01a1c75d6879cc604e0b53307af954da38c95, using the native KeyDoorTask, CausalMemoryManager and JSONL event exporter."
 ---
 
 <a id="key&#45;door&#45;export&#45;demonstration"></a>

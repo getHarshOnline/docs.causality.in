@@ -1,5 +1,6 @@
 ---
 title: "Security Policy"
+description: "Reckon is unreleased research software for trusted local laboratory use."
 ---
 
 <a id="security&#45;policy"></a>

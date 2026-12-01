@@ -1,10 +1,11 @@
 ---
 title: "HENA"
+description: "HENA asks whether useful collective reasoning and hierarchy can emerge from local rules: many units learning sparse communication and using bounded, differentiable memory."
 ---
 
 <a id="hena"></a>
 
-HENA asks whether useful collective reasoning and hierarchy can emerge from local rules: many units learning sparse communication and using bounded, differentiable memory\. This manual explains the proposed swarm coordination and how to compare it with simpler systems\. The first stock\-model swarm would provide a working baseline; it would not establish the learned routing and memory sought within a model\.
+HENA asks whether useful collective reasoning and hierarchy can emerge from local rules: many units learning sparse communication and using bounded, differentiable memory\. This manual explains the proposed swarm coordination and how to compare it with simpler systems\. The first stock\-model swarm would provide a working baseline, against which the learned routing and memory sought within a model would be tested\.
 
 The Rust crate re\-exports MONAD, MUON and Reckon\. Its build checks their dependency wiring; the research comparisons below would test the collective behaviour\.
 
@@ -28,7 +29,7 @@ Follow one piece of information through the proposed collective\.
 
 `hena-kernel` re\-exports `monad_kernel`, `muon_kernel` and `reckon_kernel`\. Each is a direct Cargo git dependency pinned to one commit of its repository\. HENA can therefore use MONAD's types directly as well as through the other kernels\.
 
-There is no HENA scheduler, routing policy or store API\. Its Protocol Buffers files declare packages and imports\. They contain no messages\. A successful kernel check confirms the dependencies compile together\.
+HENA has no scheduler, routing policy or store API yet\. Its Protocol Buffers files declare packages and imports without messages, and a successful kernel check shows the dependencies compile together\.
 
 `simulator/` is the planned home for the first single\-machine experiment: run many stock units through MUON's slot, route messages sparsely and keep memory within a fixed capacity\. Sequence modelling, key\-value retrieval and simple reasoning would test the collective against a transformer at matched compute\. The simulator has no implementation yet\. Scaling the number of units and moving to distributed hardware follow a working local comparison\.
 
@@ -40,7 +41,7 @@ This keeps changes inside a unit separate from changes to the swarm\. A stronger
 
 ## Routing decides which information meets {#routing-decides-which-information-meets}
 
-Each unit would receive part of the input, messages from a few neighbours and reads from memory\. Over several rounds, details such as the connector warning could reach the units or memory that supply the answer\.
+Each unit would receive part of the input, messages from a few neighbours and reads from memory\. Over several rounds, a detail such as a connector warning in a maintenance note could reach the units or memory that supply the answer\.
 
 Broadcasting every view spends communication on every recipient\. Routing everything through a central unit moves the bottleneck\. HENA instead aims to learn sparse routes within compute, communication and memory limits, so queries reach selected units and memory rather than attending to every key\. Learned routing is intended to replace full attention; stock\-model orchestration would provide the baseline for testing that aim\.
 
@@ -50,7 +51,7 @@ The [communication example](https://causality.in/hena/communication-and-memory/#
 
 Suppose two units each need the one free execution slot\. Both could agree to run when asked separately\. HENA's proposed allocator would reserve shared capacity once, bind the reservation to the scheduler's current generation and release it after the attempt\.
 
-Define the allocator and its records when the first swarm shares a resource pool\. The unit contract distinguishes eligibility from reserved capacity; the allocator protocol is developed with the swarm coordination that uses the pool\. The fields and failure cases below preserve the proposed design for that implementation\.
+Define the allocator and its records when the first swarm shares a resource pool, together with the swarm coordination that uses that pool\. The unit contract already separates eligibility from reserved capacity\. The fields and failure cases below are the proposed design for that work\.
 
 ### Availability and reservations belong to the allocator {#availability-and-reservations-belong-to-the-allocator}
 
@@ -73,7 +74,7 @@ Resume requires the current scheduler generation, matching store and replay posi
 
 HENA would keep the swarm's operational store, retention decisions and run history\. Reckon's proposed record interface would let an evaluator inspect records for scoring or debugging\. It would not give the evaluator control over pruning the swarm's store\.
 
-Local, swarm\-wide and episode\-specific memory tiers remain a proposal\. Text retrieval could support initial orchestration\. The [trainable memory target](https://causality.in/hena/how-units-form-a-collective/#memory-can-learn-from-the-task) would make memory differentiable, putting reads and writes in the learning process alongside routes and unit updates\.
+Local, swarm\-wide and episode\-specific memory tiers are proposed\. Text retrieval could support initial orchestration\. The [trainable memory target](https://causality.in/hena/how-units-form-a-collective/#memory-can-learn-from-the-task) would make memory differentiable, putting reads and writes in the learning process alongside routes and unit updates\.
 
 ## Population changes stay inside a run {#population-changes-stay-inside-a-run}
 
@@ -83,6 +84,6 @@ Candidate state would be versioned and checkpointed within its run\. Replacing a
 
 ## Judge organization by the complete task {#judge-organization-by-the-complete-task}
 
-The [paper’s problem statement](/hena/source/paper/sections/00_problem_statement-tex) sets the quantitative targets: processing at $O(T\log T)$ or $O(T)$ rather than quadratic attention cost, a fixed\-capacity store of $O(K)$ records rather than storage growing with input length $T$, and sparse communication rather than all\-to\-all $N^2$ interaction among $N$ units\. Here $K\ll T$, and the memory comparison holds record width fixed; unit states, routing buffers and messages still count towards total memory\. These are proposed targets, not measured properties of the crate\. A useful hierarchy must improve the answer or the cost of producing it against simpler alternatives: a stronger single unit, a flat collective, a central coordinator and an imposed hierarchy\. Count compute, messages, memory and interaction steps together\.
+The [paper’s problem statement](/hena/source/paper/sections/00_problem_statement-tex) sets the quantitative targets: processing at $O(T\log T)$ or $O(T)$ rather than quadratic attention cost, a fixed\-capacity store of $O(K)$ records rather than storage growing with input length $T$, and sparse communication rather than all\-to\-all $N^2$ interaction among $N$ units\. Here $K\ll T$, and the memory comparison holds record width fixed; unit states, routing buffers and messages still count towards total memory\. These are targets for the proposed collective to meet\. A useful hierarchy must improve the answer or the cost of producing it against simpler alternatives: a stronger single unit, a flat collective, a central coordinator and an imposed hierarchy\. Count compute, messages, memory and interaction steps together\.
 
 Continue with [Building](/hena/building) to work on the source, or return to [How units form a collective](https://causality.in/hena/how-units-form-a-collective/) for the research explanation\.

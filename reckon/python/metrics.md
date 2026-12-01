@@ -1,10 +1,11 @@
 ---
 title: "Reckon Metrics Module"
+description: "Use these helpers to summarize outcomes, memory costs and the results of record tests."
 ---
 
 <a id="reckon&#45;metrics&#45;module"></a>
 
-Use these helpers to summarize outcomes, memory costs and the results of record tests\. Start with the function that produces your number\. Current tasks expose their specific summaries through `TaskResult.diagnostics`; historical runs retain their original field names\. Record summaries name access, caller\-labelled retention and stored scores separately; none is an intervention test\.
+Use these helpers to summarize outcomes, memory costs and the results of record tests\. Start with the function that produces your number\. Each task exposes its own summaries through `TaskResult.diagnostics`, and saved runs keep the field names they were saved with\. Record summaries report access, caller\-labelled retention and stored scores as separate numbers, and none of them tests a record by intervention\.
 
 For the intervention design, method limits and cost\-accounting example, use [Evaluation metrics](/reckon/evaluation-metrics)\. For a complete task comparison with saved outputs, use [Compare two replay budgets](https://causality.in/reckon/compare-replay-budgets/)\.
 
@@ -38,7 +39,7 @@ The current [`PerformanceMetrics`](/reckon/source/src/reckon/metrics/performance
 | `peak_usage_bytes` | Maximum `bytes_after` among recognized write events; current usage when none are recognized |
 | `average_usage_bytes` | Mean `bytes_after` among recognized write events, or `None` when none are recognized; not a time\-weighted memory average |
 
-The helper calls `cmm.get_event_log()`, which drains the native buffer\. Preserve required events before that consumption\. When `total_reward` is supplied, only the total\-reward keys are emitted, including an observed zero\. Otherwise supplied `mean_return` uses its own keys\. Missing both inputs leaves all reward ratios absent\. Total reward and mean return are not interchangeable\.
+The helper calls `cmm.get_event_log()`, which drains the native buffer\. Save the events you need before calling the helper\. When `total_reward` is supplied, only the total\-reward keys are emitted, including an observed zero\. Otherwise supplied `mean_return` uses its own keys\. Missing both inputs leaves all reward ratios absent\. Total reward and mean return are not interchangeable\.
 
 The helper reads `op_type` and `bytes_after` directly from the [native logger’s Python drain](/reckon/source/kernel/src/logging-rs)\. The manager supplies total stored bytes after each write\. Retained write samples determine the peak and mean; when there are no write samples, current usage supplies only the peak\. Supplied task counts remain fallbacks when the retained buffer has no events of that kind\. Keep the buffer’s coverage with the result: draining it early or exceeding its capacity can leave only part of a run\.
 
@@ -57,7 +58,7 @@ The helper reads `op_type` and `bytes_after` directly from the [native logger’
 
 The helper does not perform or validate an intervention\. Cue retention and the alternative retrieval fraction keep the existing branch rule but emit different names; other fields can be present without either input\. Missing denominators or finite scores yield `None` in the affected branch\. Treat usage, labels and supplied deltas as different inputs; the helper does not turn them into a causal conclusion\.
 
-The separate [`CausalRecordEvaluator`](/reckon/source/src/reckon/metrics/evaluator-py) removes a selected record at the first read where the task would use it\. A logical selector can match task\-created records across fresh UUIDs\. Each arm checks declared configuration; each pair checks the selected state and read position, and removal must succeed\. Missing or ambiguous records and unsupported masking/replacement fail explicitly\. Reports preserve the signed contrast and actual intervention evidence; aggregate usefulness counts only beneficial significant effects\. Set `num_episodes` to include the reuse being studied, including a later episode for Tutor’s effective hints\. See the [evaluation protocol](/reckon/evaluation-metrics#evaluation-protocol) for the executable example, single\-instance estimand, unadjusted aggregate limits and separate caller\-supplied `Prober` path\.
+The separate [`CausalRecordEvaluator`](/reckon/source/src/reckon/metrics/evaluator-py) removes a selected record at the first read where the task would use it\. A logical selector can match task\-created records across fresh UUIDs\. Each arm checks declared configuration; each pair checks the selected state and read position, and removal must succeed\. Missing or ambiguous records and unsupported masking/replacement fail explicitly\. Reports preserve the signed contrast and actual intervention evidence; aggregate usefulness counts only beneficial significant effects\. Set `num_episodes` to include the reuse being studied, including a later episode for Tutor’s effective hints\. See the [evaluation protocol](/reckon/evaluation-metrics#evaluation-protocol) for a runnable example, what removing one record instance at its first read measures, the limits of aggregates built from per\-record tests with no multiple\-testing correction, and the separate caller\-supplied `Prober` path\.
 
 ### Prober {#prober}
 
@@ -76,7 +77,7 @@ Probe cost accounting for causal evaluation:
 
 Count task episodes and probe episodes together when comparing total compute\.
 
-The caller records task calls and episode counts with `record_call()` and supplies baseline costs\. The tracker measures the bracketed time; it does not execute the intervention named by `probe_type`\. Supply any claimed utility improvement separately rather than treating an accounting total as measured benefit\.
+The caller records task calls and episode counts with `record_call()` and supplies baseline costs\. The tracker times the bracketed work and does not execute the intervention named by `probe_type`\. Its totals measure cost, so report any utility improvement from its own measurement\.
 
 See [Evaluation metrics](/reckon/evaluation-metrics#probe-cost-accounting) for details\.
 
@@ -84,7 +85,7 @@ See [Evaluation metrics](/reckon/evaluation-metrics#probe-cost-accounting) for d
 
 ### Metric Computation Timing {#metric-computation-timing}
 
-Helpers can be called after task completion, but they are not an automatic pipeline:
+The task builds its own results, and a caller then runs whichever helpers it needs:
 
 1. Task executes N episodes with CMM
 2. Task accumulates raw results \(rewards, successes\)
@@ -116,7 +117,7 @@ ground_truth = {
 
 `BaseTask.run(cmm, num_episodes, seed)` returns a `TaskResult` containing `performance` \(`PerformanceMetrics`\), `memory` \(`MemoryEfficiencyMetrics`\) and `diagnostics` \(a dictionary of named task summaries\)\. Each runner fills these from its own counters; it does not run the record\-summary helper or an intervention implicitly\.
 
-For example, Key\-Door reports `successful_stored_key_episode_fraction`; Continual reports `one_minus_mean_forgetting`; Tutor distinguishes `mean_episode_effective_hint_read_fraction` from `pooled_effective_hint_read_fraction`\. Keep the task producer with the value\. The complete task\-specific definitions are in [Tasks and Benchmarks](/reckon/tasks-and-benchmarks)\.
+For example, Key\-Door reports `successful_stored_key_episode_fraction`; Continual reports `one_minus_mean_forgetting`; Tutor distinguishes `mean_episode_effective_hint_read_fraction` from `pooled_effective_hint_read_fraction`\. Report each value with the task that produced it\. The complete task\-specific definitions are in [Tasks and Benchmarks](/reckon/tasks-and-benchmarks)\.
 
 ### With CLI {#with-cli}
 
@@ -126,7 +127,7 @@ Metrics are serialized to JSON via `to_dict()` methods for CLI output\.
 
 [`make_quality_vs_overhead_points`](/reckon/assets/src/reckon/metrics/pareto.py) requires the outcome key explicitly\. Both that key and the selected cost key must supply finite numbers in every input row\. Missing, nonnumeric or nonfinite values fail; an observed zero remains zero\. The points retain both metric names\. Choose comparable producers and units, with lower cost and higher outcome being better\.
 
-The notebook helpers `generate_pareto_data(..., y_metric="success_rate")` and `compute_efficiency_metrics(result, "success_rate")` likewise require an explicit outcome\. `success_rate` reads the supplied field; another name reads `quality_metrics`\. An omitted success rate remains absent\. No helper silently switches to a different outcome or treats a missing measurement as zero\. The efficiency helper's `effective_quality` multiplies the selected outcome by one minus the probe\-episode fraction; that weighting is a calculation, not evidence that probing caused a benefit\.
+The notebook helpers `generate_pareto_data(..., y_metric="success_rate")` and `compute_efficiency_metrics(result, "success_rate")` likewise require an explicit outcome\. `success_rate` reads the supplied field; another name reads `quality_metrics`\. An omitted success rate remains absent\. Each helper uses the outcome you name, and a missing measurement stays missing\. The efficiency helper's `effective_quality` multiplies the selected outcome by one minus the probe\-episode fraction, discounting it by the share of episodes spent probing; whether probing caused a benefit needs its own measurement\.
 
 <Accordion title="Source map and dependencies" id="gazette-layout-0" className="gazette-layout-disclosure" _disabled>
 

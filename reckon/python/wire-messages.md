@@ -1,5 +1,6 @@
 ---
 title: "Python wire messages and RPC"
+description: "The protocol sources define laboratory records, budgets and events in reckon, and the daemon's five-method API in reckon.core.v1."
 ---
 
 <a id="python&#45;wire&#45;messages&#45;and&#45;rpc"></a>
@@ -73,7 +74,7 @@ python protos/generate_python.py
 python protos/generate_python.py --check
 ```
 
-The script reads the Python plugin options from `buf.gen.yaml`, compiles all schemas together with the packaged compiler and writes `src/reckon/generated/`\. It refuses to overwrite a layout containing obsolete Python files; review their retirement first\. `--check` compares the complete generated Python file set and bytes without changing the source\. Buf can also run the same plugin through `(cd protos && buf generate)` when both configured Python and TypeScript plugins are installed; that command also regenerates debugger TypeScript output\.
+The script reads the Python plugin options from `buf.gen.yaml`, compiles all schemas together with the packaged compiler and writes `src/reckon/generated/`\. It refuses to overwrite a layout containing obsolete Python files; check that they are no longer needed and remove them first\. `--check` compares the complete generated Python file set and bytes without changing the source\. Buf can also run the same plugin through `(cd protos && buf generate)` when both configured Python and TypeScript plugins are installed; that command also regenerates debugger TypeScript output\.
 
 The compiler uses packages named by the schemas: `reckon.generated.reckon` for laboratory messages and `reckon.generated.reckon.core.v1` for the daemon API\. It also generates a shared message pool\. Do not edit generated types by hand\.
 

@@ -1,5 +1,6 @@
 ---
 title: "Building"
+description: "Compile MUON’s muon-kernel crate or build its draft paper locally."
 ---
 
 <a id="building"></a>

@@ -1,5 +1,6 @@
 ---
 title: "Operational Causality (Resource-Indexed Influence)"
+description: "When a run succeeds after reading a record, test whether changing the record would change the outcome."
 ---
 
 <a id="operational&#45;causality&#45;resource&#45;indexed&#45;influence"></a>

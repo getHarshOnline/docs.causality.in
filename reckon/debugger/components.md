@@ -1,5 +1,6 @@
 ---
 title: "Reckon Visualization Components"
+description: "Embed these React components when an application needs a memory timeline, relationship graph or cost/outcome plot."
 ---
 
 <a id="reckon&#45;visualization&#45;components"></a>
@@ -116,7 +117,7 @@ Event extraction offers `byteBudgetFraction`, `byteCount`, `tokenCount` and `slo
 
 ### ViolationsPanel {#violationspanel}
 
-Panel for displaying supplied transitivity diagnostics \(A\-\>B and B\-\>C detected, with A\-\>C unconfirmed\)\. The debugger mounts it beside the graph, but no application producer supplies its report\. A null report displays an unavailable message; a supplied report with zero violations displays that count and the number of triples checked\. These are different states\.
+Panel for displaying supplied transitivity diagnostics \(A\-\>B and B\-\>C detected, with A\-\>C unconfirmed\)\. The debugger mounts it beside the graph, but no application producer supplies its report\. A null report shows an unavailable message; a supplied report with zero violations shows that count and the number of triples checked\.
 
 | Feature | Implementation |
 | --- | --- |
@@ -184,7 +185,7 @@ Choose which supplied edges appear and inspect an optional pending\-probe queue\
 | INCLUDE\_UNMEASURED | Also allow supplied inferences and enabled provenance proxies |
 | PROBE\_STATUS | Show measured pairs and any caller\-supplied probe queue and cost |
 
-The control emits a mode choice to its parent; the graph applies the corresponding evidence filter\. It neither computes transitive closure nor verifies an edge\. The Product view still hides inferred and proxy links regardless of the requested edge display mode\. An embedding may supply `onVerifyAll` with counts and cost estimates; both unmeasured\-edge and pending\-queue actions ask for confirmation before invoking it\. Cancellation makes no callback\. The standalone debugger supplies no execution handler\. Probe evidence requirements are described in the [debugger chapter](/reckon/debugger#b-relationship-graph)\.
+The control emits a mode choice to its parent; the graph applies the corresponding evidence filter\. It neither computes transitive closure nor verifies an edge\. The Product view hides inferred and proxy links in every edge display mode\. An embedding may supply `onVerifyAll` with counts and cost estimates; both unmeasured\-edge and pending\-queue actions ask for confirmation before invoking it\. Cancellation makes no callback\. The standalone debugger supplies no execution handler\. Probe evidence requirements are described in the [debugger chapter](/reckon/debugger#b-relationship-graph)\.
 
 ### TruthModeSwitch {#truthmodeswitch}
 
@@ -205,7 +206,7 @@ Legend explaining edge visual encoding\.
 | Inferred | Dashed orange | Supplied candidate reachability, pending direct evidence |
 | Proxy | Dotted blue | Provenance link weighted by the target's influence proxy, or zero when absent |
 
-A target record's attribution delta does not make its incoming links measured\. The graph needs pair\-bound probe evidence for that label; see the [graph evidence and filtering contract](/reckon/debugger#b-relationship-graph)\.
+The graph labels a link measured only when it has pair\-bound probe evidence for that link; a target record's attribution delta alone leaves its incoming links unmeasured\. See the [graph evidence and filtering contract](/reckon/debugger#b-relationship-graph)\.
 
 ## Shared Types {#shared-types}
 
