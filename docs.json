@@ -199,6 +199,19 @@
     ]
   },
   "theme": "mint",
+  "footer": {
+    "links": [
+      {
+        "header": "Privacy",
+        "items": [
+          {
+            "label": "Analytics settings",
+            "href": "https://rawthoughts.in/privacy/#analytics-on-the-documentation-sites"
+          }
+        ]
+      }
+    ]
+  },
   "integrations": {
     "telemetry": {
       "enabled": false
