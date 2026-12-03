@@ -6,9 +6,9 @@ noindex: true
 ````md
 # Adaptation receipt contract
 
-This page designs the adaptation receipt, a signed adaptation record that ties the exact quantum-swarm candidate to the classical and quantum evidence used to assess it. Its schema, signer implementation and generated bindings are not built yet. The [developer guide](index.md) explains the repository's contents and the proposed recovery model.
+This planned contract identifies the exact quantum-swarm candidate and the classical and quantum evidence used to assess it. No receipt schema, signer implementation or generated bindings exist yet. The [developer guide](index.md) explains the repository's contents and the proposed recovery model.
 
-For the present one-person research programme, a stage is recorded in a plain stage note, written as [MONAD's stage checks](https://github.com/getHarshOnline/MONAD/blob/main/docs/stage-checks.md) describe, and the programme owner makes the separate decision to close the stage. The signed design below waits until a second person or a release needs it; until then, stage notes carry no signature.
+For the present one-person research programme, use a plain stage note identifying the candidate, what it was tested against, the results and uncertainty, and failures or missing coverage. The programme owner makes the separate decision to close the stage. The signed design below is deferred until a second person or a release needs it; it is not a prerequisite for current stage notes.
 
 ## Receipt contents
 
@@ -36,13 +36,13 @@ Canonicalise the receipt with JSON Canonicalization Scheme (RFC 8785), omitting 
 "Q_HENA_ADAPTATION_RECEIPT_V1\0" || canonical_adaptation_receipt_sha256
 ```
 
-The signing contract must fix the digest's encoding and the signature algorithm before implementations can interoperate; the expression above gives only the planned domain separation.
+The signing contract must fix the encoding of the digest and the signature algorithm before interoperable implementations are possible. The expression above is the planned domain separation, not a complete working signature API.
 
 ## Required rejection cases
 
 Refuse changed bytes under the same identity; the wrong stage, commit, profile or evidence root; an aggregate pass marker without the evidence; stale predecessor receipts; unknown, retired or rolled-back signing authority; and incomplete coverage from either test suite. Before counting a receipt for a candidate, pin its exact contract manifest by reference and hash.
 
-Test the binding by substitution: keep Q-HENA's source commit fixed and substitute a different resolved Q-MUON source, then repeat with a different MONAD profile under the same MONAD source commit. Both must fail for the selected candidate. Dependency resolution and profile conformance need separate checks.
+Keep Q-HENA's source commit fixed and substitute a different resolved Q-MUON source. Repeat with a different MONAD profile under the same MONAD source commit. Both must fail for the selected candidate. Dependency resolution and profile conformance need separate checks.
 
 Also refuse a classical `muon/unit.proto` substituted for Q-MUON's file, or a HENA header selected by shadowing Q-HENA's include root, even when the descriptor digest matches. Compile-time schema wiring must establish which source was actually resolved.
 
@@ -56,5 +56,5 @@ Also refuse a classical `muon/unit.proto` substituted for Q-MUON's file, or a HE
 | `contracts/adaptation-receipt/fixtures/` | Canonicalisation, positive and negative cases |
 | `contracts/adaptation-receipt/generated/README.md` | Binding-generation instructions |
 
-Publish these definitions and fixtures together. Generate bindings from that source.
+Publish these definitions and fixtures together. Generate bindings from that source; do not treat the proposed names above as installed types.
 ````

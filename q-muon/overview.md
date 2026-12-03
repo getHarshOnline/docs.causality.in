@@ -43,7 +43,7 @@ MUON’s draft interface gives every implementation five responsibilities:
 
 The caller can work with a measurement summary without managing the backend\. To resume an interrupted computation, it needs a separate promise about which state the unit can recover\.
 
-The fork would start from a fixed MUON revision before adding its quantum adaptation\. An interface test would check whether callers can use the unit, and a separate task comparison would measure accuracy and resource use against a relevant classical unit at the same error tolerance, with preparing inputs, reading results and recovering interrupted work all counted in it\.
+The fork would start from a fixed MUON revision before adding its quantum adaptation\. A test of the interface checks whether callers can use the unit\. A separate task comparison measures accuracy and resource use against a relevant classical unit at the same error tolerance\. Preparing inputs, reading results and recovering interrupted work all contribute to that comparison\.
 
 ## A checkpoint needs a backend\-specific promise {#a-checkpoint-needs-a-backend-specific-promise}
 
